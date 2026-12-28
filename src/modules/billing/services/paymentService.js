@@ -6,6 +6,7 @@ import { receiptService } from '@/modules/billing/services/receiptService';
 import { money } from '@/modules/billing/utils/billingHelpers';
 import { createPaymentReference } from '@/modules/billing/utils/paymentHelpers';
 import { storageService } from '@/services/storageService';
+import { notificationService } from '@/modules/notifications/services/notificationService';
 
 const storageKey = STORAGE_KEYS.payments || 'careindia.payments';
 const clone = (value) => structuredClone(value);
@@ -86,6 +87,7 @@ function recordPayment(input) {
     const reconciled = invoiceService.getInvoiceById(invoice.id);
     if (reconciled?.status === 'Paid') invoiceService.addActivity(invoice.id, 'paid', 'Invoice fully paid');
     invoiceService.addActivity(invoice.id, 'receipt', `${receipt.receiptId} generated`);
+    notificationService.recordPaymentSuccess(payment, reconciled || invoiceService.getInvoiceById(invoice.id));
   }
   return { payment: { ...payment, receiptId: receipt?.receiptId || payment.receiptId }, receipt, invoice: invoiceService.getInvoiceById(invoice.id) };
 }
