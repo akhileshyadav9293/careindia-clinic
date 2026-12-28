@@ -11,4 +11,5 @@ export const STORAGE_KEYS = Object.freeze({
   sidebar: 'careindia.sidebar.collapsed',
   theme: 'careindia.theme',
   patients: 'careindia.patients',
+  doctors: 'careindia.doctors',
 });

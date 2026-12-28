@@ -9,6 +9,7 @@ import {
   revenueTrends,
 } from '@/modules/dashboard/data/dashboardData';
 import { selectPatientStats, usePatientStore } from '@/modules/patients/store/patientStore';
+import { selectDoctorStats, useDoctorStore } from '@/store/doctorStore';
 
 export function useDashboard() {
   const [isLoading, setIsLoading] = useState(true);
@@ -16,6 +17,7 @@ export function useDashboard() {
   const [revenuePeriod, setRevenuePeriod] = useState('Daily');
   const patients = usePatientStore((state) => state.patients);
   const patientStats = usePatientStore(useShallow(selectPatientStats));
+  const doctorStats = useDoctorStore(useShallow(selectDoctorStats));
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 420);
@@ -24,17 +26,27 @@ export function useDashboard() {
 
   const dashboard = useMemo(
     () => ({
-      stats: dashboardStats.map((stat) =>
-        stat.id === 'patients'
-          ? {
-              ...stat,
-              value: patientStats.total,
-              comparison: patientStats.newThisMonth,
-              comparisonSuffix: 'new',
-              comparisonLabel: `${patientStats.active} active patients this month`,
-            }
-          : stat,
-      ),
+      stats: dashboardStats.map((stat) => {
+        if (stat.id === 'patients') return (
+          {
+            ...stat,
+            value: patientStats.total,
+            comparison: patientStats.newThisMonth,
+            comparisonSuffix: 'new',
+            comparisonLabel: `${patientStats.active} active patients this month`,
+          }
+        );
+        if (stat.id === 'doctors') return (
+          {
+            ...stat,
+            value: doctorStats.total,
+            comparison: doctorStats.active,
+            comparisonSuffix: 'active',
+            comparisonLabel: `${doctorStats.availableToday} available today`,
+          }
+        );
+        return stat;
+      }),
       appointmentData: appointmentTrends[appointmentPeriod],
       revenueData: revenueTrends[revenuePeriod],
       statusData: appointmentStatusCounts,
@@ -55,7 +67,7 @@ export function useDashboard() {
         })),
       activities: recentActivities,
     }),
-    [appointmentPeriod, patientStats, patients, revenuePeriod],
+    [appointmentPeriod, doctorStats, patientStats, patients, revenuePeriod],
   );
 
   return {

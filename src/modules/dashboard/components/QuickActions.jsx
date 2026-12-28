@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 const actions = [
   { label: 'Add New Patient', description: 'Register a new patient', to: '/patients/new', icon: UserPlus, tone: 'bg-mint text-primary' },
   { label: 'Book Appointment', description: 'Schedule a patient visit', to: '/appointments/new', icon: CalendarPlus, tone: 'bg-teal-50 text-primary' },
-  { label: 'Add Doctor', description: 'Open doctor directory', to: '/doctors', icon: Stethoscope, tone: 'bg-mint text-primary', notice: 'Doctor management opens in a future step.' },
+  { label: 'Add Doctor', description: 'Create a doctor profile', to: '/doctors/new', icon: Stethoscope, tone: 'bg-mint text-primary' },
   { label: 'Generate Invoice', description: 'Open billing workspace', to: '/billing', icon: FilePlus2, tone: 'bg-amber-50 text-warning', notice: 'Billing workflows open in a future step.' },
 ];
 

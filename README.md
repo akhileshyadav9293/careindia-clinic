@@ -103,6 +103,20 @@ Step 03 provides a storage-backed patient workflow with:
 
 Patient changes are persisted through `storageService` and the patient Zustand store. No real patient or payment information is included.
 
+## Doctor management
+
+Step 04 includes:
+
+- Searchable, filterable, sortable, paginated doctor directory
+- Persisted doctor CRUD and monotonic `CI-DR-1001` identifiers
+- Reusable add/edit form with fees, qualifications, custom specializations, and image previews
+- Per-day working hours, break validation, and copy-schedule controls
+- Doctor profile overview, availability, demo appointment history, and demo reviews
+- Week-by-week availability calendar with demonstration schedule blocks
+- Dashboard total, active, and available-today synchronization
+
+Doctor data and specializations are stored through the centralized `storageService`. Appointment and review content is fictional and does not implement booking or real clinical records.
+
 ## Foundation notes
 
 - Responsive collapsible desktop sidebar and mobile drawer
