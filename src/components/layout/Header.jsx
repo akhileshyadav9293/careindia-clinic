@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { useAuthStore } from '@/store/authStore';
+import { selectUnreadNotificationCount, useNotificationStore } from '@/store/notificationStore';
 import { useUiStore } from '@/store/uiStore';
 import { useIsAdmin, usePermission } from '@/hooks/usePermission';
 
@@ -11,6 +12,7 @@ export function Header() {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const openMobileSidebar = useUiStore((state) => state.openMobileSidebar);
+  const unreadCount = useNotificationStore(selectUnreadNotificationCount);
   const isAdmin = useIsAdmin();
   const canViewNotifications = usePermission('notifications.view');
   const [profileOpen, setProfileOpen] = useState(false);
@@ -32,7 +34,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur md:px-6 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        {canViewNotifications && <Button
+        <Button
           variant="ghost"
           size="icon"
           className="lg:hidden"
@@ -40,7 +42,7 @@ export function Header() {
           aria-label="Open navigation"
         >
           <Menu className="h-5 w-5" />
-        </Button>}
+        </Button>
         <label className="group relative hidden w-full max-w-md sm:block">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 group-focus-within:text-primary"
@@ -57,16 +59,26 @@ export function Header() {
 
       <div className="flex items-center gap-1.5 sm:gap-3">
         <ThemeToggle className="text-slate-500" />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative text-slate-500"
-          aria-label="View notifications"
-          onClick={() => navigate('/notifications')}
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 border-white bg-healthcare" />
-        </Button>
+        {canViewNotifications && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative text-slate-500"
+            aria-label={
+              unreadCount > 0
+                ? `View message center (${unreadCount} unread)`
+                : 'View message center'
+            }
+            onClick={() => navigate('/notifications')}
+          >
+            <Bell className="h-5 w-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
+          </Button>
+        )}
 
         <div className="h-7 w-px bg-slate-200" />
 

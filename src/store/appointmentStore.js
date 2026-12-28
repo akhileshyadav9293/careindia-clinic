@@ -8,6 +8,10 @@ export const useAppointmentStore = create((set, get) => ({
   appointments: initial.appointments,
   nextSequence: initial.nextSequence,
   calendarFilters: { doctorId: '', specialization: '', status: '' },
+  refreshAppointments: () => set({
+    appointments: appointmentService.getSnapshot().appointments,
+    nextSequence: appointmentService.getSnapshot().nextSequence,
+  }),
   getAppointmentById: (id) => get().appointments.find(
     (item) => item.id === String(id) || item.appointmentId === String(id),
   ) || null,

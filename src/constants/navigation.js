@@ -18,6 +18,6 @@ export const navigationItems = [
   { label: 'Consultations', path: '/consultations', icon: ClipboardPlus, permission: 'consultations.view' },
   { label: 'Billing', path: '/billing', icon: CreditCard, permission: 'billing.view' },
   { label: 'Reports', path: '/reports', icon: ChartNoAxesCombined, permission: 'reports.view' },
-  { label: 'Notifications', path: '/notifications', icon: Bell, permission: 'notifications.view' },
+  { label: 'Message Center', path: '/notifications', icon: Bell, permission: 'notifications.view' },
   { label: 'Settings', path: '/settings', icon: Settings, adminOnly: true },
 ];

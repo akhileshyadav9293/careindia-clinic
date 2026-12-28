@@ -10,9 +10,9 @@ export const permissionOptions = [
   { key: 'appointments.cancel', label: 'Cancel appointments', group: 'Appointments' },
   { key: 'consultations.view', label: 'View consultations', group: 'Consultations' },
   { key: 'doctors.view', label: 'View doctors', group: 'Doctors' },
-  { key: 'billing.view', label: 'View billing', group: 'Billing' },
+  { key: 'billing.view', label: 'View billing, show QR & update patient payments', group: 'Billing' },
   { key: 'reports.view', label: 'View reports', group: 'Reports' },
-  { key: 'notifications.view', label: 'View notifications', group: 'Notifications' },
+  { key: 'notifications.view', label: 'View notifications & common message center', group: 'Notifications' },
 ];
 
 export const defaultOperatorPermissions = [
@@ -23,6 +23,8 @@ export const defaultOperatorPermissions = [
   'appointments.view',
   'appointments.create',
   'appointments.edit',
+  'billing.view',
+  'notifications.view',
 ];
 
 export const routePermissions = {

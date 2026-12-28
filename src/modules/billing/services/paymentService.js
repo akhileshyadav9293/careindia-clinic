@@ -1,12 +1,14 @@
 import { STORAGE_KEYS } from '@/constants/app';
+import { appointmentService } from '@/modules/appointments/services/appointmentService';
 import { createPaymentSeedData } from '@/modules/billing/data/paymentData';
 import { invoiceService } from '@/modules/billing/services/invoiceService';
 import { paymentVerificationService } from '@/modules/billing/services/paymentVerificationService';
 import { receiptService } from '@/modules/billing/services/receiptService';
 import { money } from '@/modules/billing/utils/billingHelpers';
 import { createPaymentReference } from '@/modules/billing/utils/paymentHelpers';
-import { storageService } from '@/services/storageService';
 import { notificationService } from '@/modules/notifications/services/notificationService';
+import { patientService } from '@/modules/patients/services/patientService';
+import { storageService } from '@/services/storageService';
 
 const storageKey = STORAGE_KEYS.payments || 'careindia.payments';
 const clone = (value) => structuredClone(value);
@@ -77,6 +79,7 @@ function recordPayment(input) {
   invoiceService.reconcileAndPersist(invoice.id);
   invoiceService.addActivity(invoice.id, 'payment', `${payment.paymentId} recorded successfully`);
   let receipt = null;
+  let notifications = null;
   if (payment.status === 'Successful') {
     receipt = receiptService.createReceipt(payment);
     payment.receiptId = receipt.receiptId;
@@ -87,9 +90,28 @@ function recordPayment(input) {
     const reconciled = invoiceService.getInvoiceById(invoice.id);
     if (reconciled?.status === 'Paid') invoiceService.addActivity(invoice.id, 'paid', 'Invoice fully paid');
     invoiceService.addActivity(invoice.id, 'receipt', `${receipt.receiptId} generated`);
-    notificationService.recordPaymentSuccess(payment, reconciled || invoiceService.getInvoiceById(invoice.id));
+    if (reconciled?.appointmentId) {
+      try {
+        appointmentService.syncPaymentStatus(reconciled.appointmentId, reconciled.status, reconciled.invoiceId);
+      } catch {
+        // Appointment may be absent in standalone billing records.
+      }
+    }
+    const patient = patientService.getPatientById(invoice.patientId);
+    notifications = notificationService.recordPaymentNotifications({
+      payment: { ...payment, receiptId: receipt?.receiptId || payment.receiptId },
+      invoice: reconciled || invoice,
+      receipt,
+      patient,
+    });
+    invoiceService.addActivity(invoice.id, 'notification', 'Payment confirmation sent to Admin & Patient');
   }
-  return { payment: { ...payment, receiptId: receipt?.receiptId || payment.receiptId }, receipt, invoice: invoiceService.getInvoiceById(invoice.id) };
+  return {
+    payment: { ...payment, receiptId: receipt?.receiptId || payment.receiptId },
+    receipt,
+    invoice: invoiceService.getInvoiceById(invoice.id),
+    notifications,
+  };
 }
 
 function recordDemoQrPayment(invoiceId, attempt) {

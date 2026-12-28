@@ -9,7 +9,7 @@ const labels = {
   consultations: 'Consultations',
   billing: 'Billing',
   reports: 'Reports',
-  notifications: 'Notifications',
+  notifications: 'Message Center',
   settings: 'Settings',
   new: 'New',
 };

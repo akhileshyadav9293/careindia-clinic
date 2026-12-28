@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useFieldArray,useForm,useWatch } from 'react-hook-form';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card,CardContent,CardDescription,CardHeader,CardTitle } from '@/components/ui/Card';
@@ -18,8 +19,11 @@ import { useAppointmentStore } from '@/store/appointmentStore';
 import { useConsultationStore } from '@/store/consultationStore';
 
 export function InvoiceForm({invoice,onSubmit}){
+  const [searchParams]=useSearchParams();
   const patients=usePatientStore(s=>s.patients);const doctors=useDoctorStore(s=>s.doctors);const appointments=useAppointmentStore(s=>s.appointments);const consultations=useConsultationStore(s=>s.consultations);
-  const form=useForm({resolver:zodResolver(invoiceSchema),defaultValues:invoice||{patientId:'',doctorId:'',appointmentId:'',consultationId:'',prescriptionId:'',invoiceDate:new Date().toISOString().slice(0,10),dueDate:new Date(Date.now()+7*86400000).toISOString().slice(0,10),items:[{name:'Consultation charge',description:'',quantity:1,unitPrice:0}],discount:0,taxRate:billingConfig.defaultTaxRate,notes:''}});
+  const preselectedPatientId=searchParams.get('patientId')||'';
+  const resolvedPatient=patients.find(x=>x.id===preselectedPatientId||x.patientId===preselectedPatientId);
+  const form=useForm({resolver:zodResolver(invoiceSchema),defaultValues:invoice||{patientId:resolvedPatient?.id||'',doctorId:'',appointmentId:'',consultationId:'',prescriptionId:'',invoiceDate:new Date().toISOString().slice(0,10),dueDate:new Date(Date.now()+7*86400000).toISOString().slice(0,10),items:[{name:'Consultation charge',description:'',quantity:1,unitPrice:0}],discount:0,taxRate:billingConfig.defaultTaxRate,notes:''}});
   const {register,control,setValue,handleSubmit,formState:{errors,isSubmitting}}=form;const values=useWatch({control});const items=useFieldArray({control,name:'items'});
   const totals=useMemo(()=>calculateInvoiceTotals(values.items||[],values.discount,values.taxRate),[values.discount,values.items,values.taxRate]);
   const patient=patients.find(x=>x.id===values.patientId);const patientAppointments=appointments.filter(x=>x.patientId===values.patientId);const patientConsultations=consultations.filter(x=>x.patientId===values.patientId);

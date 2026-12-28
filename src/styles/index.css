@@ -82,6 +82,25 @@
   ::selection {
     @apply bg-primary/20 text-foreground;
   }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (forced-colors: active) {
+  .sidebar-nav-active {
+    outline: 2px solid Highlight;
+  }
+
+  .sidebar-active-bar {
+    background-color: Highlight;
+  }
 }
 
 @layer components {

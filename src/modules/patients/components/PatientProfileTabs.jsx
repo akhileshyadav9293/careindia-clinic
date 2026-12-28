@@ -247,8 +247,13 @@ function PaymentHistoryTab({ payments }) {
                   <div className="lg:text-right">
                     <span className={cn(
                       'inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                      payment.status === 'Paid' ? 'bg-mint text-primary' : payment.status === 'Pending' ? 'bg-amber-50 text-amber-700' : 'bg-teal-50 text-primary',
+                      payment.status === 'Paid' ? 'bg-mint text-primary' : payment.status === 'Pending' || payment.status === 'Partially Paid' || payment.status === 'Overdue' ? 'bg-amber-50 text-amber-700' : 'bg-teal-50 text-primary',
                     )}>{payment.status}</span>
+                    {payment.rawId && (
+                      <Link to={`/billing/invoices/${payment.rawId}`} className="mt-1 block text-[11px] font-semibold text-primary hover:underline">
+                        Open invoice
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}

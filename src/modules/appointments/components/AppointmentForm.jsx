@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LoaderCircle, Save } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -27,14 +27,42 @@ function Section({ number,title,description,children }) {
 
 export function AppointmentForm({ appointment, onSubmit }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const patients = usePatientStore((state) => state.patients);
   const doctors = useDoctorStore((state) => state.doctors);
   const appointments = useAppointmentStore((state) => state.appointments);
   const [patientQuery,setPatientQuery] = useState('');
   const [confirmed,setConfirmed] = useState(false);
-  const form = useForm({ resolver:zodResolver(appointmentSchema), defaultValues: appointment || { patientId:'',doctorId:'',date:searchParams.get('date') || '',startTime:'',type:'New Consultation',mode:'In-person',reason:'',symptoms:'',instructions:'',consultationFee:0,discount:0,finalAmount:0 }, mode:'onBlur' });
+  const requestedPatientKey = searchParams.get('patientId') || location.state?.patientId || '';
+  const preselectedPatient = useMemo(
+    () => patients.find((item) => item.id === requestedPatientKey || item.patientId === requestedPatientKey) || null,
+    [patients, requestedPatientKey],
+  );
+  const form = useForm({
+    resolver: zodResolver(appointmentSchema),
+    defaultValues: appointment || {
+      patientId: preselectedPatient?.id || '',
+      doctorId: searchParams.get('doctorId') || '',
+      date: searchParams.get('date') || '',
+      startTime: '',
+      type: 'New Consultation',
+      mode: 'In-person',
+      reason: '',
+      symptoms: '',
+      instructions: '',
+      consultationFee: 0,
+      discount: 0,
+      finalAmount: 0,
+    },
+    mode: 'onBlur',
+  });
   const {register,handleSubmit,setValue,control,formState:{errors,isSubmitting}} = form;
+  useEffect(() => {
+    if (!appointment && preselectedPatient?.id) {
+      setValue('patientId', preselectedPatient.id, { shouldValidate: true });
+    }
+  }, [appointment, preselectedPatient?.id, setValue]);
   const values = useWatch({control});
   const patient=patients.find((item)=>item.id===values.patientId);
   const doctor=doctors.find((item)=>item.id===values.doctorId);

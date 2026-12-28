@@ -160,6 +160,24 @@ function syncConsultationStatus(id, consultationStatus) {
   return appointment;
 }
 
+function syncPaymentStatus(id, invoiceStatus, invoiceCode = '') {
+  if (!id) return null;
+  const snapshot = loadSnapshot();
+  const appointment = snapshot.appointments.find((item) => item.id === String(id) || item.appointmentId === String(id));
+  if (!appointment) return null;
+  const nextPaymentStatus =
+    invoiceStatus === 'Paid' ? 'Paid' : invoiceStatus === 'Partially Paid' ? 'Partial' : 'Pending';
+  if (appointment.paymentStatus === nextPaymentStatus) return appointment;
+  appointment.paymentStatus = nextPaymentStatus;
+  appointment.activities = addActivity(
+    appointment,
+    'payment',
+    `Payment updated to ${nextPaymentStatus}${invoiceCode ? ` (${invoiceCode})` : ''}`,
+  );
+  save(snapshot);
+  return appointment;
+}
+
 export const appointmentService = {
   getSnapshot: loadSnapshot,
   createAppointment,
@@ -168,5 +186,6 @@ export const appointmentService = {
   changeStatus,
   cancelAppointment,
   syncConsultationStatus,
+  syncPaymentStatus,
   getAvailableStatuses: (status) => statusTransitions[status] || [],
 };

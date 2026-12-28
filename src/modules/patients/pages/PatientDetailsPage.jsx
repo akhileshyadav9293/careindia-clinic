@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { ArrowLeft, CalendarCheck2, CalendarDays, CalendarPlus, CircleDollarSign, Clock3, CreditCard, Mail, Pencil, Phone, UserRoundX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { format } from 'date-fns';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { PatientAvatar } from '@/modules/patients/components/PatientAvatar';
@@ -11,7 +10,10 @@ import { PatientStatusBadge } from '@/modules/patients/components/PatientStatusB
 import { createPatientAppointmentHistory, createPatientPaymentHistory } from '@/modules/patients/data/patientData';
 import { usePatientStore } from '@/modules/patients/store/patientStore';
 import { calculateAge } from '@/modules/patients/utils/patientUtils';
-import { usePermission } from '@/hooks/usePermission';
+import { useIsAdmin, usePermission } from '@/hooks/usePermission';
+import { useAppointmentStore } from '@/store/appointmentStore';
+import { useBillingStore } from '@/store/billingStore';
+import { formatAppointmentTime } from '@/modules/appointments/utils/appointmentHelpers';
 
 const rupee = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
@@ -19,21 +21,51 @@ export default function PatientDetailsPage() {
   const { id } = useParams();
   const patient = usePatientStore((state) => state.getPatientById(id));
   const patientIndex = usePatientStore((state) => state.patients.findIndex((item) => item.id === patient?.id));
+  const allAppointments = useAppointmentStore((state) => state.appointments);
+  const allInvoices = useBillingStore((state) => state.invoices);
   const canEdit = usePermission('patients.edit');
   const canBook = usePermission('appointments.create');
   const canBill = usePermission('billing.view');
-  const appointments = useMemo(
-    () => patient ? createPatientAppointmentHistory(patient, Math.max(patientIndex, 0)) : [],
-    [patient, patientIndex],
+  const isAdmin = useIsAdmin();
+  const appointments = useMemo(() => {
+    if (!patient) return [];
+    const live = allAppointments
+      .filter((item) => item.patientId === patient.id || item.patientCode === patient.patientId)
+      .map((item) => ({
+        id: item.appointmentId,
+        date: item.date,
+        time: formatAppointmentTime(item.startTime),
+        doctor: item.doctorName,
+        type: item.type,
+        status: item.status === 'Scheduled' ? 'Confirmed' : item.status,
+      }));
+    if (live.length > 0) return live;
+    return createPatientAppointmentHistory(patient, Math.max(patientIndex, 0));
+  }, [allAppointments, patient, patientIndex]);
+  const patientInvoices = useMemo(
+    () => (patient ? allInvoices.filter((item) => item.patientId === patient.id || item.patientCode === patient.patientId) : []),
+    [allInvoices, patient],
   );
-  const payments = useMemo(
-    () => patient ? createPatientPaymentHistory(patient, Math.max(patientIndex, 0)) : [],
-    [patient, patientIndex],
-  );
+  const payments = useMemo(() => {
+    if (!patient) return [];
+    if (patientInvoices.length > 0) {
+      return patientInvoices.map((inv) => ({
+        id: inv.invoiceId,
+        rawId: inv.id,
+        date: inv.invoiceDate,
+        description: inv.items?.[0]?.name || 'Clinic invoice',
+        total: inv.total,
+        paid: inv.paidAmount,
+        pending: inv.outstanding,
+        status: inv.status,
+      }));
+    }
+    return createPatientPaymentHistory(patient, Math.max(patientIndex, 0));
+  }, [patient, patientIndex, patientInvoices]);
   const profileStats = useMemo(() => ({
     total: appointments.length,
     completed: appointments.filter((item) => item.status === 'Completed').length,
-    upcoming: appointments.filter((item) => ['Confirmed', 'Pending'].includes(item.status)).length,
+    upcoming: appointments.filter((item) => ['Confirmed', 'Pending', 'Scheduled', 'Checked-in'].includes(item.status)).length,
     paid: payments.reduce((sum, item) => sum + item.paid, 0),
     pending: payments.reduce((sum, item) => sum + item.pending, 0),
   }), [appointments, payments]);
@@ -87,7 +119,9 @@ export default function PatientDetailsPage() {
                 <Link to={`/patients/${patient.id}/edit`}><Pencil className="h-4 w-4" />Edit profile</Link>
               </Button>}
               {canBook && <Button asChild className="bg-white text-primary hover:bg-mint">
-                <Link to="/appointments/new"><CalendarPlus className="h-4 w-4" />Book appointment</Link>
+                <Link to={`/appointments/new?patientId=${patient.id}`} state={{ patientId: patient.id }}>
+                  <CalendarPlus className="h-4 w-4" />Book appointment
+                </Link>
               </Button>}
             </div>
           </div>
@@ -98,14 +132,14 @@ export default function PatientDetailsPage() {
               <a href={`tel:${patient.mobile.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-primary"><Phone className="h-4 w-4 text-slate-400" />{patient.mobile}</a>
               {patient.email && <a href={`mailto:${patient.email}`} className="flex items-center gap-2 hover:text-primary"><Mail className="h-4 w-4 text-slate-400" />{patient.email}</a>}
             </div>
-            {canBill && <Button
-              variant="outline"
-              size="sm"
-              onClick={() => toast.info('Billing opens in Step 05. No invoice has been generated.')}
-              asChild
-            >
-              <Link to="/billing"><CircleDollarSign className="h-4 w-4" />Generate invoice</Link>
-            </Button>}
+            {canBill && (
+              <Button variant="outline" size="sm" asChild>
+                <Link to={isAdmin ? `/billing/invoices/new?patientId=${patient.id}` : `/billing/outstanding?patientId=${patient.id}`}>
+                  <CircleDollarSign className="h-4 w-4" />
+                  {isAdmin ? 'Generate invoice' : 'View billing & QR'}
+                </Link>
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

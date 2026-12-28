@@ -4,6 +4,8 @@ import { receiptService } from '@/modules/billing/services/receiptService';
 import { invoiceService } from '@/modules/billing/services/invoiceService';
 import { money } from '@/modules/billing/utils/billingHelpers';
 import { paymentMethods } from '@/modules/billing/constants/paymentMethods';
+import { useAppointmentStore } from '@/store/appointmentStore';
+import { useNotificationStore } from '@/store/notificationStore';
 
 paymentService.getSnapshot();
 const initialInvoices = invoiceService.getInvoices();
@@ -48,11 +50,15 @@ export const useBillingStore = create((set, get) => ({
   recordPayment: (input) => {
     const result = paymentService.recordPayment(input);
     get().refreshBilling();
+    useNotificationStore.getState().refreshNotifications();
+    useAppointmentStore.getState().refreshAppointments();
     return result;
   },
   recordDemoQrPayment: (invoiceId, attempt) => {
     const result = paymentService.recordDemoQrPayment(invoiceId, attempt);
     get().refreshBilling();
+    useNotificationStore.getState().refreshNotifications();
+    useAppointmentStore.getState().refreshAppointments();
     return result;
   },
 }));
