@@ -1,0 +1,31 @@
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4;
+  }
+
+  aside,
+  header,
+  nav,
+  button,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: #111827 !important;
+  }
+
+  main,
+  main > div {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .app-card {
+    border: 1px solid #d1d5db !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

@@ -6,8 +6,11 @@ import { Select } from '@/components/ui/Select';
 import { cn } from '@/utils/cn';
 import { calculateAge } from '@/modules/patients/utils/patientUtils';
 import { AppointmentStatusBadge } from '@/modules/dashboard/components/AppointmentStatusBadge';
+import { useConsultationStore } from '@/store/consultationStore';
+import { Link } from 'react-router-dom';
+import { ConsultationStatusBadge } from '@/modules/consultations/components/ConsultationStatusBadge';
 
-const tabs = ['Overview', 'Medical History', 'Appointment History', 'Payment History'];
+const tabs = ['Overview', 'Medical History', 'Appointment History', 'Consultation History', 'Payment History'];
 const rupee = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
 function Detail({ label, value, className }) {
@@ -259,6 +262,29 @@ function PaymentHistoryTab({ payments }) {
   );
 }
 
+function ConsultationHistoryTab({ patient }) {
+  const allConsultations = useConsultationStore((state) => state.consultations);
+  const consultations = useMemo(() => allConsultations.filter((item) => item.patientId === patient.id), [allConsultations, patient.id]);
+  return (
+    <Card>
+      <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div><CardTitle>Consultation history</CardTitle><CardDescription>Fictional clinical records linked to this patient.</CardDescription></div>
+        <Link to={`/consultations/patient/${patient.id}`} className="text-xs font-semibold text-primary">View full history</Link>
+      </CardHeader>
+      <CardContent className="p-0">
+        {consultations.length ? <div className="divide-y divide-border">{consultations.map((item) => (
+          <Link key={item.id} to={`/consultations/${item.id}`} className="grid gap-3 px-5 py-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center">
+            <div><p className="text-sm font-semibold text-primary">{item.consultationId}</p><p className="text-xs text-muted-foreground">{format(new Date(`${item.date}T00:00:00`), 'd MMM yyyy')}</p></div>
+            <p className="text-sm">{item.doctorName}</p>
+            <p className="text-sm text-muted-foreground">{item.primaryDiagnosis || 'Draft record'}</p>
+            <ConsultationStatusBadge status={item.status} />
+          </Link>
+        ))}</div> : <div className="flex min-h-48 items-center justify-center text-sm text-muted-foreground">No consultations recorded.</div>}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function PatientProfileTabs({ patient, appointments, payments }) {
   const [activeTab, setActiveTab] = useState(tabs[0]);
 
@@ -286,6 +312,7 @@ export function PatientProfileTabs({ patient, appointments, payments }) {
       {activeTab === 'Overview' && <OverviewTab patient={patient} />}
       {activeTab === 'Medical History' && <MedicalHistoryTab patient={patient} />}
       {activeTab === 'Appointment History' && <AppointmentHistoryTab appointments={appointments} />}
+      {activeTab === 'Consultation History' && <ConsultationHistoryTab patient={patient} />}
       {activeTab === 'Payment History' && <PaymentHistoryTab payments={payments} />}
     </div>
   );

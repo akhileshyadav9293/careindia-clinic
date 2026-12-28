@@ -9,22 +9,31 @@ import { DoctorAvailability } from '@/modules/doctors/components/DoctorAvailabil
 import { DoctorOverview } from '@/modules/doctors/components/DoctorOverview';
 import { DoctorProfileHeader } from '@/modules/doctors/components/DoctorProfileHeader';
 import { DoctorReviews } from '@/modules/doctors/components/DoctorReviews';
+import { DoctorConsultationHistory } from '@/modules/doctors/components/DoctorConsultationHistory';
 import { useDoctorStore } from '@/store/doctorStore';
+import { useConsultationStore } from '@/store/consultationStore';
 import { cn } from '@/utils/cn';
 
-const tabs = ['Overview', 'Availability', 'Appointment History', 'Reviews'];
+const tabs = ['Overview', 'Availability', 'Appointment History', 'Consultations', 'Reviews'];
 
 export default function DoctorDetailsPage() {
   const { id } = useParams();
   const doctor = useDoctorStore((state) => state.getDoctorById(id));
   const updateDoctorStatus = useDoctorStore((state) => state.updateDoctorStatus);
   const [activeTab, setActiveTab] = useState(tabs[0]);
+  const consultations = useConsultationStore((state) => state.consultations);
+  const doctorConsultations = useMemo(
+    () => consultations.filter((item) => item.doctorId === doctor?.id),
+    [consultations, doctor?.id],
+  );
   const stats = useMemo(() => [
     { label: 'Total Appointments', value: 248, icon: CalendarDays, note: 'Demo history' },
     { label: 'Completed', value: 217, icon: CalendarCheck2, note: 'Demo history' },
     { label: 'Upcoming', value: 12, icon: CalendarClock, note: 'Demo schedule' },
     { label: 'Total Patients', value: 186, icon: Users, note: 'Demo patients' },
-  ], []);
+    { label: 'Total Consultations', value: doctorConsultations.length, icon: Stethoscope, note: 'Actual demo records' },
+    { label: 'Completed Consultations', value: doctorConsultations.filter((item) => item.status === 'Completed').length, icon: CalendarCheck2, note: 'Actual demo records' },
+  ], [doctorConsultations]);
 
   if (!doctor) return <Card className="page-enter flex min-h-96 flex-col items-center justify-center p-8 text-center"><Stethoscope className="h-10 w-10 text-primary/40" /><h1 className="mt-4 text-xl font-bold">Doctor not found</h1><p className="mt-1 text-sm text-muted-foreground">This profile may have been removed or the link is invalid.</p><Button asChild className="mt-5"><Link to="/doctors">Back to doctors</Link></Button></Card>;
 
@@ -39,7 +48,7 @@ export default function DoctorDetailsPage() {
     <section className="page-enter space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2 text-slate-500"><Link to="/doctors"><ArrowLeft className="h-4 w-4" />Back to doctors</Link></Button>
       <DoctorProfileHeader doctor={doctor} onStatusChange={changeStatus} />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3 2xl:grid-cols-6">
         {stats.map(({ label, value, icon: Icon, note }) => <Card key={label}><CardContent className="flex items-center gap-3 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mint text-primary"><Icon className="h-4 w-4" /></span><div><p className="text-[11px] text-muted-foreground">{label}</p><p className="mt-0.5 text-xl font-bold text-foreground">{value}</p><p className="text-[10px] text-slate-400">{note}</p></div></CardContent></Card>)}
       </div>
       <div>
@@ -49,6 +58,7 @@ export default function DoctorDetailsPage() {
         {activeTab === 'Overview' && <DoctorOverview doctor={doctor} />}
         {activeTab === 'Availability' && <DoctorAvailability doctor={doctor} />}
         {activeTab === 'Appointment History' && <DoctorAppointmentHistory doctor={doctor} />}
+        {activeTab === 'Consultations' && <DoctorConsultationHistory doctor={doctor} />}
         {activeTab === 'Reviews' && <DoctorReviews />}
       </div>
     </section>

@@ -5,6 +5,7 @@ import { Toaster } from 'sonner';
 import App from './App';
 import { initializeTheme } from '@/utils/theme';
 import './styles/index.css';
+import './styles/print.css';
 
 initializeTheme();
 

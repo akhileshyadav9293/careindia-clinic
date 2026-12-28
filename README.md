@@ -132,6 +132,20 @@ Step 05 includes:
 
 Appointments store demo fee information only. No real payment collection, consultation, prescription, notification, or video-call workflow is implemented.
 
+## Consultation management
+
+Step 06 includes:
+
+- Persisted consultation CRUD with monotonic `CI-CON-1001` identifiers
+- Eligible confirmed/checked-in appointment selection and duplicate prevention
+- Clinical workspace with vitals, BMI, repeatable symptoms/diagnoses, examination, history, and SOAP notes
+- Draft, resume, completion, and finalized administrator-override workflows
+- Automatic linked appointment completion
+- Patient and doctor consultation history integration
+- Print-friendly fictional consultation summaries and activity timelines
+
+All clinical values and diagnosis references are fictional demo data and must not be treated as medical advice or real patient records.
+
 ## Foundation notes
 
 - Responsive collapsible desktop sidebar and mobile drawer

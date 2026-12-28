@@ -145,6 +145,21 @@ function cancelAppointment(id, cancellation) {
   return appointment;
 }
 
+function syncConsultationStatus(id, consultationStatus) {
+  const snapshot = loadSnapshot();
+  const appointment = snapshot.appointments.find((item) => item.id === String(id) || item.appointmentId === String(id));
+  if (!appointment) throw new Error('Linked appointment could not be found.');
+  if (consultationStatus === 'In Progress' && !['In Consultation', 'Completed'].includes(appointment.status)) {
+    appointment.status = 'In Consultation';
+    appointment.activities = addActivity(appointment, 'consultation', 'Consultation started');
+  } else if (consultationStatus === 'Completed' && appointment.status !== 'Completed') {
+    appointment.status = 'Completed';
+    appointment.activities = addActivity(appointment, 'status', 'Consultation completed');
+  }
+  save(snapshot);
+  return appointment;
+}
+
 export const appointmentService = {
   getSnapshot: loadSnapshot,
   createAppointment,
@@ -152,5 +167,6 @@ export const appointmentService = {
   rescheduleAppointment,
   changeStatus,
   cancelAppointment,
+  syncConsultationStatus,
   getAvailableStatuses: (status) => statusTransitions[status] || [],
 };

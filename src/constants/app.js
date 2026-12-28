@@ -13,4 +13,5 @@ export const STORAGE_KEYS = Object.freeze({
   patients: 'careindia.patients',
   doctors: 'careindia.doctors',
   appointments: 'careindia.appointments',
+  consultations: 'careindia.consultations',
 });
