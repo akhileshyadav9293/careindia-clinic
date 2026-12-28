@@ -34,16 +34,16 @@ export function QuickActions() {
             key={label}
             to={to}
             onClick={() => notice && toast.info(notice)}
-            className="group flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition-all hover:border-primary/20 hover:bg-mint/60"
+            className="group flex items-center gap-3.5 rounded-xl border border-border/70 bg-muted/20 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-mint/70 hover:shadow-sm"
           >
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${tone}`}>
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-primary/10 transition-transform duration-200 group-hover:scale-105 ${tone}`}>
               <Icon className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-foreground group-hover:text-primary">{label}</span>
               <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{description}</span>
             </span>
-            <ChevronRight className="h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+            <ChevronRight className="h-4 w-4 text-slate-300 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary" />
           </Link>
         ))}
       </CardContent>

@@ -24,4 +24,5 @@ export const STORAGE_KEYS = Object.freeze({
   payments: 'careindia.payments',
   receipts: 'careindia.receipts',
   notifications: 'careindia.notifications',
+  profiles: 'careindia.profiles',
 });

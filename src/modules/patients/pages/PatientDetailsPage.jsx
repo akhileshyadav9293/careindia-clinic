@@ -82,11 +82,11 @@ export default function PatientDetailsPage() {
   }
 
   const statCards = [
-    { label: 'Total Appointments', value: profileStats.total, icon: CalendarDays, tone: 'bg-teal-50 text-primary' },
-    { label: 'Completed', value: profileStats.completed, icon: CalendarCheck2, tone: 'bg-mint text-primary' },
-    { label: 'Upcoming', value: profileStats.upcoming, icon: Clock3, tone: 'bg-amber-50 text-warning' },
-    { label: 'Total Paid', value: rupee.format(profileStats.paid), icon: CircleDollarSign, tone: 'bg-mint text-primary' },
-    { label: 'Pending Amount', value: rupee.format(profileStats.pending), icon: CreditCard, tone: 'bg-red-50 text-danger' },
+    { label: 'Total Appointments', value: profileStats.total, icon: CalendarDays, squircle: 'bg-gradient-to-br from-[#0B5261] to-[#17A2B8] text-white shadow-lg shadow-cyan-900/20', aura: 'from-cyan-500/15 to-transparent' },
+    { label: 'Completed', value: profileStats.completed, icon: CalendarCheck2, squircle: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25', aura: 'from-emerald-500/15 to-transparent' },
+    { label: 'Upcoming', value: profileStats.upcoming, icon: Clock3, squircle: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25', aura: 'from-amber-500/15 to-transparent' },
+    { label: 'Total Paid', value: rupee.format(profileStats.paid), icon: CircleDollarSign, squircle: 'bg-gradient-to-br from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-500/25', aura: 'from-sky-500/15 to-transparent' },
+    { label: 'Pending Amount', value: rupee.format(profileStats.pending), icon: CreditCard, squircle: 'bg-gradient-to-br from-rose-500 to-red-500 text-white shadow-lg shadow-rose-500/25', aura: 'from-rose-500/15 to-transparent' },
   ];
 
   return (
@@ -144,12 +144,13 @@ export default function PatientDetailsPage() {
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {statCards.map(({ label, value, icon: Icon, tone }) => (
-          <Card key={label}>
-            <CardContent className="flex items-center gap-3 p-4">
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tone}`}><Icon className="h-4 w-4" /></span>
-              <div className="min-w-0"><p className="truncate text-[11px] text-muted-foreground">{label}</p><p className="mt-0.5 truncate text-lg font-bold text-foreground">{value}</p></div>
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
+        {statCards.map(({ label, value, icon: Icon, squircle, aura }) => (
+          <Card key={label} variant="interactive" className="group">
+            <div className={`pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br ${aura} opacity-75 blur-2xl transition-transform duration-500 group-hover:scale-125`} aria-hidden="true" />
+            <CardContent className="relative flex items-center gap-3 p-4">
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 ${squircle}`}><Icon className="h-5 w-5" /></span>
+              <div className="min-w-0"><p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/85">{label}</p><p className="mt-0.5 truncate text-lg font-extrabold tracking-tight text-foreground tabular-nums">{value}</p></div>
             </CardContent>
           </Card>
         ))}

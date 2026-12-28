@@ -1,7 +1,13 @@
 import { cn } from '@/utils/cn';
 
-export function Card({ className, ...props }) {
-  return <div className={cn('app-card', className)} {...props} />;
+const cardVariants = {
+  default: '',
+  interactive: 'stat-card-interactive',
+  elevated: 'border-primary/15 shadow-lg shadow-primary/5',
+};
+
+export function Card({ className, variant = 'default', ...props }) {
+  return <div className={cn('app-card', cardVariants[variant], className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }) {

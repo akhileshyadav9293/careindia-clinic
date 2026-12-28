@@ -101,7 +101,7 @@ export default function OutstandingDuesPage() {
         {dues.map((invoice) => {
           const days = Math.max(differenceInCalendarDays(new Date(), new Date(`${invoice.dueDate}T00:00:00`)), 0);
           return (
-            <Card key={invoice.id}>
+            <Card key={invoice.id} variant="interactive" className="group">
               <CardContent className="flex flex-col gap-4 p-4 md:flex-row md:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

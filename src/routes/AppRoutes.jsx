@@ -5,6 +5,7 @@ import { PermissionRoute } from './PermissionRoute';
 import { AdminRoute } from './AdminRoute';
 import LoginPage from '@/modules/auth/pages/LoginPage';
 import AccessDeniedPage from '@/modules/auth/pages/AccessDeniedPage';
+import ProfilePage from '@/modules/auth/pages/ProfilePage';
 import DashboardPage from '@/modules/dashboard/pages/DashboardPage';
 import PatientsPage from '@/modules/patients/pages/PatientsPage';
 import AddPatientPage from '@/modules/patients/pages/AddPatientPage';
@@ -36,6 +37,7 @@ import OutstandingDuesPage from '@/modules/billing/pages/OutstandingDuesPage';
 import ReceiptDetailsPage from '@/modules/billing/pages/ReceiptDetailsPage';
 import ReportsPage from '@/modules/reports/pages/ReportsPage';
 import NotificationsPage from '@/modules/notifications/pages/NotificationsPage';
+import PermissionsPage from '@/modules/settings/pages/PermissionsPage';
 import SettingsPage from '@/modules/settings/pages/SettingsPage';
 
 export function AppRoutes() {
@@ -46,6 +48,7 @@ export function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route element={<PermissionRoute permission="dashboard.view" />}><Route path="/dashboard" element={<DashboardPage />} /></Route>
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/access-denied" element={<AccessDeniedPage />} />
           <Route element={<PermissionRoute permission="patients.view" />}><Route path="/patients" element={<PatientsPage />} /></Route>
           <Route element={<PermissionRoute permission="patients.create" />}><Route path="/patients/new" element={<AddPatientPage />} /></Route>
@@ -91,7 +94,10 @@ export function AppRoutes() {
           </Route>
           <Route element={<PermissionRoute permission="reports.view" />}><Route path="/reports" element={<ReportsPage />} /></Route>
           <Route element={<PermissionRoute permission="notifications.view" />}><Route path="/notifications" element={<NotificationsPage />} /></Route>
-          <Route element={<AdminRoute />}><Route path="/settings" element={<SettingsPage />} /></Route>
+          <Route element={<AdminRoute />}>
+            <Route path="/permissions" element={<PermissionsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+          </Route>
         </Route>
       </Route>
 

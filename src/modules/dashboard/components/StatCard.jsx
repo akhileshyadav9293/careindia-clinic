@@ -9,11 +9,31 @@ const iconMap = {
   collection: IndianRupee,
 };
 
-const iconTones = {
-  patients: 'bg-mint text-primary',
-  appointments: 'bg-teal-50 text-primary',
-  doctors: 'bg-mint text-primary',
-  collection: 'bg-amber-50 text-warning',
+const bentoThemes = {
+  patients: {
+    squircle: 'bg-gradient-to-br from-[#0B5261] to-[#17A2B8] text-white shadow-lg shadow-cyan-900/20',
+    aura: 'from-cyan-500/15 via-teal-400/5 to-transparent',
+    pill: 'bg-cyan-500/10 text-primary ring-cyan-500/20',
+    accentDot: 'bg-primary',
+  },
+  appointments: {
+    squircle: 'bg-gradient-to-br from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-500/25',
+    aura: 'from-sky-500/15 via-cyan-400/5 to-transparent',
+    pill: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 ring-sky-500/20',
+    accentDot: 'bg-sky-500',
+  },
+  doctors: {
+    squircle: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25',
+    aura: 'from-emerald-500/15 via-teal-400/5 to-transparent',
+    pill: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-emerald-500/20',
+    accentDot: 'bg-emerald-500',
+  },
+  collection: {
+    squircle: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-lg shadow-amber-500/25',
+    aura: 'from-amber-500/15 via-orange-400/5 to-transparent',
+    pill: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-500/20',
+    accentDot: 'bg-amber-500',
+  },
 };
 
 function formatStatValue(value, currency) {
@@ -26,29 +46,55 @@ function formatStatValue(value, currency) {
 }
 
 export function StatCard({ stat }) {
-  const Icon = iconMap[stat.icon];
+  const Icon = iconMap[stat.icon] || Users;
+  const theme = bentoThemes[stat.icon] || bentoThemes.patients;
   const isPositive = stat.comparison >= 0;
 
   return (
-    <Card className="group overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-lg hover:shadow-primary/5">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between">
-          <div className={cn('flex h-11 w-11 items-center justify-center rounded-xl', iconTones[stat.icon])}>
+    <Card variant="interactive" className="group">
+      <div
+        className={cn(
+          'pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-gradient-to-br opacity-80 blur-2xl transition-all duration-500 group-hover:scale-125 group-hover:opacity-100',
+          theme.aura,
+        )}
+        aria-hidden="true"
+      />
+      <CardContent className="relative p-5">
+        <div className="flex items-start justify-between gap-2">
+          <div
+            className={cn(
+              'flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3',
+              theme.squircle,
+            )}
+          >
             <Icon className="h-5 w-5" aria-hidden="true" />
           </div>
-          <span className={cn(
-            'inline-flex items-center gap-0.5 rounded-full px-2 py-1 text-[11px] font-bold',
-            isPositive ? 'bg-mint text-primary' : 'bg-red-50 text-danger',
-          )}>
+          <span
+            className={cn(
+              'inline-flex items-center gap-0.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 backdrop-blur-sm',
+              isPositive ? theme.pill : 'bg-red-500/10 text-danger ring-red-500/20',
+            )}
+          >
             {isPositive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-            {stat.comparisonSuffix ? `${Math.abs(stat.comparison)} ${stat.comparisonSuffix}` : `${Math.abs(stat.comparison)}%`}
+            {stat.comparisonSuffix
+              ? `${Math.abs(stat.comparison)} ${stat.comparisonSuffix}`
+              : `${Math.abs(stat.comparison)}%`}
           </span>
         </div>
-        <p className="mt-5 text-sm font-medium text-muted-foreground">{stat.label}</p>
-        <p className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-[1.7rem]">
-          {formatStatValue(stat.value, stat.currency)}
-        </p>
-        <p className="mt-1 text-xs text-slate-400">{stat.comparisonLabel}</p>
+
+        <div className="mt-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/85">
+            {stat.label}
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-[1.85rem]">
+            {formatStatValue(stat.value, stat.currency)}
+          </p>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2 border-t border-border/50 pt-2.5 text-[11px] font-medium text-muted-foreground">
+          <span className={cn('h-1.5 w-1.5 rounded-full', theme.accentDot)} aria-hidden="true" />
+          <span className="truncate">{stat.comparisonLabel}</span>
+        </div>
       </CardContent>
     </Card>
   );

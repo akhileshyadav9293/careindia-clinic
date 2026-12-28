@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, ChevronDown, LogOut, Menu, Search, Settings } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Menu, Search, Settings, ShieldCheck, UserRound } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
@@ -109,16 +109,36 @@ export function Header() {
                 <p className="text-sm font-semibold text-foreground">{user?.name}</p>
                 <p className="text-xs text-muted-foreground">{user?.email}</p>
               </div>
+              <Link
+                to="/profile"
+                onClick={() => setProfileOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-mint hover:text-primary"
+                role="menuitem"
+              >
+                <UserRound className="h-4 w-4" />
+                My Profile
+              </Link>
               {isAdmin && (
-                <Link
-                  to="/settings"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-mint hover:text-primary"
-                  role="menuitem"
-                >
-                  <Settings className="h-4 w-4" />
-                  Profile settings
-                </Link>
+                <>
+                  <Link
+                    to="/permissions"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-mint hover:text-primary"
+                    role="menuitem"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    Permissions
+                  </Link>
+                  <Link
+                    to="/settings"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-mint hover:text-primary"
+                    role="menuitem"
+                  >
+                    <Settings className="h-4 w-4" />
+                    Settings
+                  </Link>
+                </>
               )}
               <button
                 type="button"

@@ -10,7 +10,9 @@ const labels = {
   billing: 'Billing',
   reports: 'Reports',
   notifications: 'Message Center',
+  permissions: 'Permissions',
   settings: 'Settings',
+  profile: 'My Profile',
   new: 'New',
 };
 

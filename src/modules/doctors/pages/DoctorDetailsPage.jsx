@@ -48,8 +48,8 @@ export default function DoctorDetailsPage() {
     <section className="page-enter space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2 text-slate-500"><Link to="/doctors"><ArrowLeft className="h-4 w-4" />Back to doctors</Link></Button>
       <DoctorProfileHeader doctor={doctor} onStatusChange={changeStatus} />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-3 2xl:grid-cols-6">
-        {stats.map(({ label, value, icon: Icon, note }) => <Card key={label}><CardContent className="flex items-center gap-3 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mint text-primary"><Icon className="h-4 w-4" /></span><div><p className="text-[11px] text-muted-foreground">{label}</p><p className="mt-0.5 text-xl font-bold text-foreground">{value}</p><p className="text-[10px] text-slate-400">{note}</p></div></CardContent></Card>)}
+      <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-3 2xl:grid-cols-6">
+        {stats.map(({ label, value, icon: Icon, note }) => <Card key={label} variant="interactive" className="group"><div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br from-cyan-500/15 to-transparent opacity-75 blur-2xl transition-transform duration-500 group-hover:scale-125" aria-hidden="true" /><CardContent className="relative flex items-center gap-3 p-4"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B5261] to-[#17A2B8] text-white shadow-lg shadow-cyan-900/20 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3"><Icon className="h-5 w-5" /></span><div><p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/85">{label}</p><p className="mt-0.5 text-xl font-extrabold tracking-tight text-foreground tabular-nums">{value}</p><p className="text-[10px] text-muted-foreground/75">{note}</p></div></CardContent></Card>)}
       </div>
       <div>
         <div className="mb-5 flex overflow-x-auto border-b border-border" role="tablist" aria-label="Doctor profile sections">
