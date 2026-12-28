@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { PaginatedSlide } from '@/components/ui/PaginatedSlide';
 import { Select } from '@/components/ui/Select';
 import { CancelInvoiceDialog } from '@/modules/billing/components/CancelInvoiceDialog';
 import { InvoiceTable } from '@/modules/billing/components/InvoiceTable';
@@ -132,12 +133,14 @@ export default function InvoicesPage() {
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="Invoice to date" />
         </div>
 
-        <InvoiceTable
-          invoices={filtered.slice((page - 1) * size, page * size)}
-          onCancel={isAdmin ? setTarget : undefined}
-          onPay={canCollect ? setPayInvoice : undefined}
-          onQr={canCollect ? setQrInvoice : undefined}
-        />
+        <PaginatedSlide page={page}>
+          <InvoiceTable
+            invoices={filtered.slice((page - 1) * size, page * size)}
+            onCancel={isAdmin ? setTarget : undefined}
+            onPay={canCollect ? setPayInvoice : undefined}
+            onQr={canCollect ? setQrInvoice : undefined}
+          />
+        </PaginatedSlide>
 
         <PatientPagination
           page={page}

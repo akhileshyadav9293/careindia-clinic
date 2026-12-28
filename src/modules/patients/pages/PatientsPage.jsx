@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { DeletePatientDialog } from '@/modules/patients/components/DeletePatientDialog';
+import { PaginatedSlide } from '@/components/ui/PaginatedSlide';
 import { PatientFilters } from '@/modules/patients/components/PatientFilters';
 import { PatientPagination } from '@/modules/patients/components/PatientPagination';
 import { PatientTable } from '@/modules/patients/components/PatientTable';
@@ -148,12 +149,14 @@ export default function PatientsPage() {
             resultCount={filteredPatients.length}
           />
         </div>
-        <PatientTable
-          patients={visiblePatients}
-          sort={sort}
-          onSort={updateSort}
-          onDelete={setPatientToDelete}
-        />
+        <PaginatedSlide page={page}>
+          <PatientTable
+            patients={visiblePatients}
+            sort={sort}
+            onSort={updateSort}
+            onDelete={setPatientToDelete}
+          />
+        </PaginatedSlide>
         <PatientPagination
           page={page}
           pageSize={pageSize}

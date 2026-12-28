@@ -1,4 +1,6 @@
+import { format } from 'date-fns';
 import { APP_NAME, DEMO_CREDENTIALS, STORAGE_KEYS } from '@/constants/app';
+import { formatAppointmentTime } from '@/modules/appointments/utils/appointmentHelpers';
 import { rupee } from '@/modules/billing/utils/billingHelpers';
 import { storageService } from '@/services/storageService';
 
@@ -114,6 +116,48 @@ function recordPaymentNotifications({ payment, invoice, receipt, patient }) {
   snapshot.nextSequence = patientSeq + 1;
   saveSnapshot(snapshot);
   return { adminNotification, patientNotification };
+}
+
+function recordAppointmentSms({ appointment, patient, eventType = 'booked' }) {
+  const snapshot = loadSnapshot();
+  const timestamp = new Date().toISOString();
+  const smsSeq = snapshot.nextSequence;
+  const formattedDate = appointment.date
+    ? format(new Date(`${appointment.date}T00:00:00`), 'd MMM yyyy')
+    : appointment.date;
+  const formattedTime = appointment.startTime
+    ? formatAppointmentTime(appointment.startTime)
+    : appointment.startTime;
+  const patientName = patient?.fullName || appointment.patientName;
+  const patientMobile = patient?.mobile || appointment.patientPhone || 'Registered mobile';
+  const isConfirmed = eventType === 'confirmed';
+
+  const patientSms = {
+    id: String(smsSeq),
+    notificationId: `CI-NTF-${smsSeq}`,
+    category: 'appointment',
+    recipientType: 'patient',
+    recipientName: patientName,
+    recipientContact: patientMobile,
+    recipientEmail: patient?.email || '',
+    channel: 'Appointment SMS',
+    title: isConfirmed
+      ? `Appointment confirmed · ${appointment.appointmentId}`
+      : `Appointment booking SMS · ${appointment.appointmentId}`,
+    message: `Dear ${patientName}, your ${appointment.type || 'clinic'} appointment (${appointment.appointmentId}) with ${appointment.doctorName} on ${formattedDate} at ${formattedTime} is ${isConfirmed ? 'confirmed' : 'booked'} at ${APP_NAME}.`,
+    appointmentId: appointment.id,
+    appointmentCode: appointment.appointmentId,
+    patientId: appointment.patientId,
+    patientCode: appointment.patientCode,
+    deliveryStatus: 'Sent',
+    read: false,
+    createdAt: timestamp,
+  };
+
+  snapshot.notifications.unshift(patientSms);
+  snapshot.nextSequence = smsSeq + 1;
+  saveSnapshot(snapshot);
+  return patientSms;
 }
 
 function formatBroadcastText(template, { patient, doctorName, awayDaysLabel }) {
@@ -261,6 +305,7 @@ export const notificationService = {
   getNotifications: () => loadSnapshot().notifications,
   getBroadcasts: () => loadSnapshot().broadcasts,
   recordPaymentNotifications,
+  recordAppointmentSms,
   sendPatientBroadcast,
   formatBroadcastText,
   markAsRead,

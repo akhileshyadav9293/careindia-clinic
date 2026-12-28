@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { PaginatedSlide } from '@/components/ui/PaginatedSlide';
 import { DoctorFilters } from '@/modules/doctors/components/DoctorFilters';
 import { DoctorStats } from '@/modules/doctors/components/DoctorStats';
 import { DoctorTable } from '@/modules/doctors/components/DoctorTable';
@@ -68,7 +69,9 @@ export default function DoctorsPage() {
       <DoctorStats stats={stats} />
       <Card className="overflow-hidden">
         <div className="border-b border-border p-4 sm:p-5"><DoctorFilters filters={filters} specializations={specializations} resultCount={filtered.length} onChange={updateFilter} onClear={() => { setFilters(initialFilters); setPage(1); }} /></div>
-        <DoctorTable doctors={visible} sort={sort} onSort={(key) => setSort((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }))} onDelete={setDoctorToDelete} />
+        <PaginatedSlide page={page}>
+          <DoctorTable doctors={visible} sort={sort} onSort={(key) => setSort((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }))} onDelete={setDoctorToDelete} />
+        </PaginatedSlide>
         <PatientPagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
       </Card>
       <DeleteDoctorDialog doctor={doctorToDelete} open={Boolean(doctorToDelete)} onClose={() => setDoctorToDelete(null)} onConfirm={confirmDelete} />

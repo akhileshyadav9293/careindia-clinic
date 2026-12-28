@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { BrandLogo } from '@/components/branding/BrandLogo';
@@ -18,6 +19,23 @@ export function Sidebar() {
     item.adminOnly ? role === 'admin' : canPermission(role, operatorPermissions, item.permission),
   );
   const currentYear = new Date().getFullYear();
+  const [tooltip, setTooltip] = useState(null);
+
+  useEffect(() => {
+    if (!sidebarCollapsed) setTooltip(null);
+  }, [sidebarCollapsed]);
+
+  const showTooltip = (event, label) => {
+    if (!sidebarCollapsed) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    setTooltip({
+      label,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 12,
+    });
+  };
+
+  const hideTooltip = () => setTooltip(null);
 
   return (
     <aside
@@ -45,9 +63,12 @@ export function Sidebar() {
             sidebarCollapsed ? 'h-8 w-8' : 'h-9 w-9',
           )}
           onClick={toggleSidebar}
+          onMouseEnter={(event) => showTooltip(event, 'Expand sidebar')}
+          onMouseLeave={hideTooltip}
+          onFocus={(event) => showTooltip(event, 'Expand sidebar')}
+          onBlur={hideTooltip}
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!sidebarCollapsed}
-          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {sidebarCollapsed ? (
             <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -57,12 +78,20 @@ export function Sidebar() {
         </Button>
       </div>
 
-      <nav className="scrollbar-thin flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">
+      <nav
+        className="scrollbar-thin flex-1 space-y-1 overflow-y-auto px-3 py-5"
+        aria-label="Main navigation"
+        onScroll={hideTooltip}
+      >
         {allowedItems.map(({ label, path, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}
-            title={sidebarCollapsed ? label : undefined}
+            aria-label={sidebarCollapsed ? label : undefined}
+            onMouseEnter={(event) => showTooltip(event, label)}
+            onMouseLeave={hideTooltip}
+            onFocus={(event) => showTooltip(event, label)}
+            onBlur={hideTooltip}
             className={({ isActive }) =>
               cn(
                 'group relative flex h-11 items-center rounded-lg text-sm font-medium transition-all duration-200 focus-visible:ring-white/70 focus-visible:ring-offset-[#0B5261]',
@@ -98,8 +127,12 @@ export function Sidebar() {
       <footer className="border-t border-white/10 px-3 py-3.5 text-center">
         {sidebarCollapsed ? (
           <p
-            className="text-[11px] font-medium text-cyan-100/80"
-            title={`© ${currentYear} ${APP_NAME}. All rights reserved.`}
+            tabIndex={0}
+            className="cursor-default text-[11px] font-medium text-cyan-100/80"
+            onMouseEnter={(event) => showTooltip(event, `© ${currentYear} ${APP_NAME}. All rights reserved.`)}
+            onMouseLeave={hideTooltip}
+            onFocus={(event) => showTooltip(event, `© ${currentYear} ${APP_NAME}. All rights reserved.`)}
+            onBlur={hideTooltip}
           >
             © {currentYear}
           </p>
@@ -110,6 +143,20 @@ export function Sidebar() {
           </div>
         )}
       </footer>
+
+      {sidebarCollapsed && tooltip && (
+        <div
+          role="tooltip"
+          style={{ top: `${tooltip.top}px`, left: `${tooltip.left}px` }}
+          className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded-lg border border-white/15 bg-[#062C35] px-3 py-1.5 text-xs font-semibold text-white shadow-xl"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute -left-1.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 border-b border-l border-white/15 bg-[#062C35]"
+          />
+          {tooltip.label}
+        </div>
+      )}
     </aside>
   );
 }

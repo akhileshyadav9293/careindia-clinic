@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { appointmentService } from '@/modules/appointments/services/appointmentService';
 import { isActiveAppointment } from '@/modules/appointments/utils/appointmentHelpers';
+import { useNotificationStore } from '@/store/notificationStore';
 
 const initial = appointmentService.getSnapshot();
 
@@ -18,6 +19,7 @@ export const useAppointmentStore = create((set, get) => ({
   addAppointment: (data) => {
     const result = appointmentService.createAppointment(data);
     set({ appointments: result.snapshot.appointments, nextSequence: result.snapshot.nextSequence });
+    useNotificationStore.getState().refreshNotifications();
     return result;
   },
   updateAppointment: (id, updates) => {
@@ -38,6 +40,9 @@ export const useAppointmentStore = create((set, get) => ({
   changeStatus: (id, status) => {
     const updated = appointmentService.changeStatus(id, status);
     set({ appointments: appointmentService.getSnapshot().appointments });
+    if (status === 'Confirmed') {
+      useNotificationStore.getState().refreshNotifications();
+    }
     return updated;
   },
   setCalendarFilter: (key, value) => set((state) => ({

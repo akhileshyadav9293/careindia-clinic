@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { PaginatedSlide } from '@/components/ui/PaginatedSlide';
 import { AppointmentFilters } from '@/modules/appointments/components/AppointmentFilters';
 import { AppointmentStats } from '@/modules/appointments/components/AppointmentStats';
 import { AppointmentStatusDialog } from '@/modules/appointments/components/AppointmentStatusDialog';
@@ -52,14 +53,14 @@ export default function AppointmentsPage() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   useEffect(() => { if (page > totalPages) setPage(totalPages); }, [page,totalPages]);
 
-  const handleStatus = (status) => { try { changeStatus(statusTarget.id,status); toast.success(`Appointment marked ${status}`); setStatusTarget(null); } catch(error) { toast.error(error.message); } };
+  const handleStatus = (status) => { try { changeStatus(statusTarget.id,status); toast.success(status === 'Confirmed' ? 'Appointment confirmed & SMS sent to patient' : `Appointment marked ${status}`); setStatusTarget(null); } catch(error) { toast.error(error.message); } };
   const handleCancel = (data) => { try { cancelAppointment(cancelTarget.id,data); toast.success('Appointment cancelled and slot released'); setCancelTarget(null); } catch(error) { toast.error(error.message); } };
   const handleReschedule = (data) => { try { reschedule(rescheduleTarget.id,data); toast.success('Appointment rescheduled'); setRescheduleTarget(null); } catch(error) { toast.error(error.message); } };
 
   return <section className="page-enter space-y-6">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><h1 className="text-2xl font-bold sm:text-3xl">Appointments</h1><p className="mt-1 text-sm text-muted-foreground">Book, track and coordinate every clinic visit.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { exportCsv(filtered); toast.success(`Exported ${filtered.length} appointments`); }}><Download className="h-4 w-4" /><span className="hidden sm:inline">Export CSV</span><span className="sm:hidden">Export</span></Button><Button asChild variant="outline"><Link to="/appointments/calendar"><CalendarDays className="h-4 w-4" />Calendar</Link></Button>{canCreate && <Button asChild><Link to="/appointments/new"><Plus className="h-4 w-4" />Book Appointment</Link></Button>}</div></div>
     <AppointmentStats stats={stats} appointments={appointments} />
-    <Card className="overflow-hidden"><div className="border-b border-border p-4 sm:p-5"><AppointmentFilters filters={filters} doctors={doctors} patients={patients} specializations={[...new Set(doctors.map((item) => item.specialization))]} count={filtered.length} onChange={(key,value) => { setFilters((current) => ({ ...current,[key]:value })); setPage(1); }} onClear={() => { setFilters(initialFilters); setPage(1); }} /></div><AppointmentTable appointments={filtered.slice((page-1)*pageSize,page*pageSize)} sort={sort} onSort={(key) => setSort((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }))} onReschedule={setRescheduleTarget} onStatus={setStatusTarget} onCancel={setCancelTarget} /><PatientPagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} /></Card>
+    <Card className="overflow-hidden"><div className="border-b border-border p-4 sm:p-5"><AppointmentFilters filters={filters} doctors={doctors} patients={patients} specializations={[...new Set(doctors.map((item) => item.specialization))]} count={filtered.length} onChange={(key,value) => { setFilters((current) => ({ ...current,[key]:value })); setPage(1); }} onClear={() => { setFilters(initialFilters); setPage(1); }} /></div><PaginatedSlide page={page}><AppointmentTable appointments={filtered.slice((page-1)*pageSize,page*pageSize)} sort={sort} onSort={(key) => setSort((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }))} onReschedule={setRescheduleTarget} onStatus={setStatusTarget} onCancel={setCancelTarget} /></PaginatedSlide><PatientPagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} /></Card>
     <AppointmentStatusDialog appointment={statusTarget} onClose={() => setStatusTarget(null)} onSubmit={handleStatus} />
     <CancelAppointmentDialog appointment={cancelTarget} onClose={() => setCancelTarget(null)} onSubmit={handleCancel} />
     <RescheduleDialog appointment={rescheduleTarget} onClose={() => setRescheduleTarget(null)} onSubmit={handleReschedule} />

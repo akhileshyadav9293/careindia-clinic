@@ -4,6 +4,7 @@ import { findPatientConflict, findSlotConflict, isPastAppointmentDate, doctorAva
 import { addActivity, getEndTime, statusTransitions } from '@/modules/appointments/utils/appointmentHelpers';
 import { patientService } from '@/modules/patients/services/patientService';
 import { doctorService } from '@/modules/doctors/services/doctorService';
+import { notificationService } from '@/modules/notifications/services/notificationService';
 import { storageService } from '@/services/storageService';
 
 const storageKey = STORAGE_KEYS.appointments || 'careindia.appointments';
@@ -72,9 +73,18 @@ function createAppointment(input) {
     paymentStatus: 'Pending',
     createdAt: new Date().toISOString(),
     cancellation: null,
-    activities: [{ id: `${Date.now()}-created`, type: 'created', description: patientConflict ? 'Appointment created; patient has an overlapping appointment with another doctor' : 'Appointment created', timestamp: new Date().toISOString() }],
+    activities: [
+      { id: `${Date.now()}-created`, type: 'created', description: patientConflict ? 'Appointment created; patient has an overlapping appointment with another doctor' : 'Appointment created', timestamp: new Date().toISOString() },
+      { id: `${Date.now()}-sms`, type: 'sms', description: `Booking confirmation SMS sent to ${patient.fullName} (${patient.mobile})`, timestamp: new Date().toISOString() },
+    ],
   };
-  return { appointment: record, snapshot: save({ appointments: [record, ...snapshot.appointments], nextSequence: sequence + 1 }), patientConflict };
+  const savedSnapshot = save({ appointments: [record, ...snapshot.appointments], nextSequence: sequence + 1 });
+  const smsNotification = notificationService.recordAppointmentSms({
+    appointment: record,
+    patient,
+    eventType: 'booked',
+  });
+  return { appointment: record, snapshot: savedSnapshot, patientConflict, smsNotification };
 }
 
 function updateAppointment(id, updates) {
@@ -129,6 +139,19 @@ function changeStatus(id, status) {
   if (!statusTransitions[appointment.status]?.includes(status)) throw new Error(`Cannot change ${appointment.status} to ${status}.`);
   appointment.status = status;
   appointment.activities = addActivity(appointment, 'status', `Status changed to ${status}`);
+  if (status === 'Confirmed') {
+    const patient = activePatientStore().find((item) => item.id === appointment.patientId || item.patientId === appointment.patientCode);
+    notificationService.recordAppointmentSms({
+      appointment,
+      patient,
+      eventType: 'confirmed',
+    });
+    appointment.activities = addActivity(
+      appointment,
+      'sms',
+      `Confirmation SMS sent to ${appointment.patientName} (${appointment.patientPhone})`,
+    );
+  }
   save(snapshot);
   return appointment;
 }

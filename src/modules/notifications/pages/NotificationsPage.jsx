@@ -68,6 +68,7 @@ const presetTemplates = [
 
 const feedTabs = [
   { key: 'all', label: 'All messages' },
+  { key: 'appointment', label: 'Appointment SMS' },
   { key: 'payment', label: 'Payment alerts' },
   { key: 'broadcast', label: 'Patient broadcasts' },
   { key: 'unread', label: 'Unread' },
@@ -207,6 +208,7 @@ export default function NotificationsPage() {
   const filteredNotifications = useMemo(() => {
     const q = query.trim().toLowerCase();
     return notifications.filter((item) => {
+      if (activeTab === 'appointment' && item.category !== 'appointment') return false;
       if (activeTab === 'payment' && item.category !== 'payment') return false;
       if (activeTab === 'broadcast' && item.category !== 'broadcast') return false;
       if (activeTab === 'unread' && item.read) return false;
