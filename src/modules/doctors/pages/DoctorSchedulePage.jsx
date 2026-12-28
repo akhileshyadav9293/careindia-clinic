@@ -8,10 +8,12 @@ import { DoctorAvatar } from '@/modules/doctors/components/DoctorAvatar';
 import { DoctorScheduleCalendar } from '@/modules/doctors/components/DoctorScheduleCalendar';
 import { DoctorStatusBadge } from '@/modules/doctors/components/DoctorStatusBadge';
 import { useDoctorStore } from '@/store/doctorStore';
+import { useIsAdmin } from '@/hooks/usePermission';
 
 export default function DoctorSchedulePage() {
   const { id } = useParams();
   const doctor = useDoctorStore((state) => state.getDoctorById(id));
+  const isAdmin=useIsAdmin();
   const [week, setWeek] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
 
   if (!doctor) return <Card className="page-enter min-h-96 p-8 text-center"><CalendarDays className="mx-auto h-10 w-10 text-primary/40" /><h1 className="mt-4 text-xl font-bold">Schedule not found</h1><Button asChild className="mt-5"><Link to="/doctors">Back to doctors</Link></Button></Card>;
@@ -24,7 +26,7 @@ export default function DoctorSchedulePage() {
           <Button asChild variant="outline" size="icon" className="mt-0.5"><Link to={`/doctors/${doctor.id}`} aria-label="Back to profile"><ArrowLeft className="h-4 w-4" /></Link></Button>
           <div><h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Doctor schedule</h1><p className="mt-1 text-sm text-muted-foreground">Weekly availability and demonstration consultation slots.</p></div>
         </div>
-        <Button asChild variant="outline"><Link to={`/doctors/${doctor.id}/edit`}><CalendarDays className="h-4 w-4" />Edit availability</Link></Button>
+        {isAdmin&&<Button asChild variant="outline"><Link to={`/doctors/${doctor.id}/edit`}><CalendarDays className="h-4 w-4" />Edit availability</Link></Button>}
       </div>
 
       <Card>

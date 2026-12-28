@@ -2,6 +2,7 @@ import { CalendarPlus, ChevronRight, FilePlus2, Stethoscope, UserPlus } from 'lu
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
+import { useIsAdmin, usePermission } from '@/hooks/usePermission';
 
 const actions = [
   { label: 'Add New Patient', description: 'Register a new patient', to: '/patients/new', icon: UserPlus, tone: 'bg-mint text-primary' },
@@ -11,6 +12,16 @@ const actions = [
 ];
 
 export function QuickActions() {
+  const canAddPatient = usePermission('patients.create');
+  const canBookAppointment = usePermission('appointments.create');
+  const isAdmin = useIsAdmin();
+  const allowedLabels = new Set([
+    ...(canAddPatient ? ['Add New Patient'] : []),
+    ...(canBookAppointment ? ['Book Appointment'] : []),
+    ...(isAdmin ? ['Add Doctor', 'Generate Invoice'] : []),
+  ]);
+  const visibleActions = actions.filter((action) => allowedLabels.has(action.label));
+
   return (
     <Card>
       <CardHeader>
@@ -18,7 +29,7 @@ export function QuickActions() {
         <CardDescription>Frequent clinic tasks, one click away</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1">
-        {actions.map(({ label, description, to, icon: Icon, tone, notice }) => (
+        {visibleActions.map(({ label, description, to, icon: Icon, tone, notice }) => (
           <Link
             key={label}
             to={to}

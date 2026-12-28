@@ -146,6 +146,21 @@ Step 06 includes:
 
 All clinical values and diagnosis references are fictional demo data and must not be treated as medical advice or real patient records.
 
+## Role-based demo access
+
+The login page provides two demo accounts:
+
+- Admin: `admin@careindia.com` / `admin123`
+- Operator: `operator@careindia.com` / `operator123`
+
+Admin can configure Operator permissions from Settings. The default Operator access includes dashboard, patient view/add/edit, and appointment view/book/edit. Routes, sidebar items, and destructive/write actions are guarded independently.
+
+## Billing and payments
+
+Billing uses separate invoice, payment, and receipt collections in localStorage. The UPI QR experience is explicitly demo-only and never verifies a real UPI transaction. Only the **Simulate successful payment** action can record a demo QR success.
+
+Successful payments are the sole source of recorded revenue; invoice balances are reconciled from payment records. PDF downloads are generated client-side with `jsPDF`, and QR codes are rendered with `qrcode.react`.
+
 ## Foundation notes
 
 - Responsive collapsible desktop sidebar and mobile drawer

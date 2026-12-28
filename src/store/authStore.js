@@ -4,9 +4,16 @@ import { authenticateDemoUser } from '@/modules/auth/services/authService';
 import { storageService } from '@/services/storageService';
 
 const savedSession = storageService.getItem(STORAGE_KEYS.auth);
+const savedUser = savedSession?.user
+  ? {
+      ...savedSession.user,
+      role: savedSession.user.email === 'operator@careindia.com' ? 'operator' : 'admin',
+      roleLabel: savedSession.user.email === 'operator@careindia.com' ? 'Clinic Operator' : 'Clinic Administrator',
+    }
+  : null;
 
 export const useAuthStore = create((set) => ({
-  user: savedSession?.isAuthenticated ? savedSession.user : null,
+  user: savedSession?.isAuthenticated ? savedUser : null,
   isAuthenticated: Boolean(savedSession?.isAuthenticated),
   login: async (credentials) => {
     const result = await authenticateDemoUser(credentials);

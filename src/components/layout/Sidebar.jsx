@@ -5,9 +5,17 @@ import { Button } from '@/components/ui/Button';
 import { navigationItems } from '@/constants/navigation';
 import { useUiStore } from '@/store/uiStore';
 import { cn } from '@/utils/cn';
+import { useAuthStore } from '@/store/authStore';
+import { usePermissionStore } from '@/store/permissionStore';
+import { canPermission } from '@/hooks/usePermission';
 
 export function Sidebar() {
   const { sidebarCollapsed, toggleSidebar } = useUiStore();
+  const role = useAuthStore((state) => state.user?.role);
+  const operatorPermissions = usePermissionStore((state) => state.operatorPermissions);
+  const allowedItems = navigationItems.filter((item) =>
+    item.adminOnly ? role === 'admin' : canPermission(role, operatorPermissions, item.permission),
+  );
 
   return (
     <aside
@@ -25,7 +33,7 @@ export function Sidebar() {
       </div>
 
       <nav className="scrollbar-thin flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Main navigation">
-        {navigationItems.map(({ label, path, icon: Icon }) => (
+        {allowedItems.map(({ label, path, icon: Icon }) => (
           <NavLink
             key={path}
             to={path}

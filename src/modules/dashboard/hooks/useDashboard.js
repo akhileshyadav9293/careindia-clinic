@@ -4,12 +4,13 @@ import {
   appointmentTrends,
   dashboardStats,
   recentActivities,
-  revenueTrends,
 } from '@/modules/dashboard/data/dashboardData';
 import { selectPatientStats, usePatientStore } from '@/modules/patients/store/patientStore';
 import { selectDoctorStats, useDoctorStore } from '@/store/doctorStore';
 import { selectAppointmentStats, useAppointmentStore } from '@/store/appointmentStore';
 import { appointmentStatuses } from '@/modules/appointments/utils/appointmentHelpers';
+import { selectBillingStats, useBillingStore } from '@/store/billingStore';
+import { format, startOfWeek, subDays, subMonths, subWeeks } from 'date-fns';
 
 export function useDashboard() {
   const [isLoading, setIsLoading] = useState(true);
@@ -20,6 +21,12 @@ export function useDashboard() {
   const doctorStats = useDoctorStore(useShallow(selectDoctorStats));
   const appointments = useAppointmentStore((state) => state.appointments);
   const appointmentStats = useAppointmentStore(useShallow(selectAppointmentStats));
+  const payments = useBillingStore((state) => state.payments);
+  const invoices = useBillingStore((state) => state.invoices);
+  const billingStats = useMemo(
+    () => selectBillingStats({ invoices, payments }),
+    [invoices, payments],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(() => setIsLoading(false), 420);
@@ -56,10 +63,19 @@ export function useDashboard() {
             comparisonLabel: `${appointmentStats.completed} completed appointments`,
           }
         );
+        if (stat.id === 'collection') return (
+          {
+            ...stat,
+            value: billingStats.todayCollection,
+            comparison: billingStats.outstanding,
+            comparisonSuffix: 'due',
+            comparisonLabel: `${billingStats.totalInvoices} invoice records`,
+          }
+        );
         return stat;
       }),
       appointmentData: appointmentTrends[appointmentPeriod],
-      revenueData: revenueTrends[revenuePeriod],
+      revenueData: buildRevenueData(revenuePeriod, payments),
       statusData: appointmentStatuses.map((status, index) => ({
         name: status === 'Checked-in' ? 'Checked-in' : status,
         value: appointments.filter((item) => item.status === status).length,
@@ -98,7 +114,7 @@ export function useDashboard() {
         })),
       activities: recentActivities,
     }),
-    [appointmentPeriod, appointmentStats, appointments, doctorStats, patientStats, patients, revenuePeriod],
+    [appointmentPeriod, appointmentStats, appointments, billingStats, doctorStats, patientStats, patients, payments, revenuePeriod],
   );
 
   return {
@@ -109,6 +125,36 @@ export function useDashboard() {
     setAppointmentPeriod,
     setRevenuePeriod,
   };
+}
+
+function buildRevenueData(period, payments) {
+  const successful = payments.filter((payment) => payment.status === 'Successful');
+  const sumFrom = (from, to) => successful
+    .filter((payment) => {
+      const date = new Date(payment.paymentDate);
+      return date >= from && date < to;
+    })
+    .reduce((sum, payment) => sum + payment.amount, 0);
+
+  if (period === 'Weekly') return Array.from({ length: 4 }, (_, index) => {
+    const start = startOfWeek(subWeeks(new Date(), 3 - index), { weekStartsOn: 1 });
+    const end = subWeeks(start, -1);
+    return { label: `W${index + 1}`, revenue: sumFrom(start, end), collection: sumFrom(start, end) };
+  });
+  if (period === 'Monthly') return Array.from({ length: 6 }, (_, index) => {
+    const start = new Date();
+    start.setDate(1);
+    start.setHours(0, 0, 0, 0);
+    start.setMonth(start.getMonth() - (5 - index));
+    const end = subMonths(start, -1);
+    return { label: format(start, 'MMM'), revenue: sumFrom(start, end), collection: sumFrom(start, end) };
+  });
+  return Array.from({ length: 7 }, (_, index) => {
+    const start = subDays(new Date(), 6 - index);
+    start.setHours(0, 0, 0, 0);
+    const end = subDays(start, -1);
+    return { label: format(start, 'EEE'), revenue: sumFrom(start, end), collection: sumFrom(start, end) };
+  });
 }
 
 function calculatePatientAge(dateOfBirth) {

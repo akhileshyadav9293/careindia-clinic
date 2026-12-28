@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { DoctorAvatar } from './DoctorAvatar';
 import { DoctorStatusBadge } from './DoctorStatusBadge';
 import { formatDoctorAvailability, getTodayLabel } from '@/modules/doctors/utils/doctorHelpers';
+import { useIsAdmin } from '@/hooks/usePermission';
 
 const rupee = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const columns = [
@@ -16,6 +17,7 @@ const columns = [
 ];
 
 export function DoctorTable({ doctors, sort, onSort, onDelete }) {
+  const isAdmin = useIsAdmin();
   if (!doctors.length) {
     return <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center"><Stethoscope className="h-10 w-10 text-primary/40" /><h3 className="mt-4 font-semibold text-foreground">No doctors found</h3><p className="mt-1 text-sm text-muted-foreground">Adjust the search or filters to find a doctor.</p></div>;
   }
@@ -50,9 +52,9 @@ export function DoctorTable({ doctors, sort, onSort, onDelete }) {
                 <td className="px-4 py-4"><DoctorStatusBadge status={doctor.status} /></td>
                 <td className="px-4 py-4"><div className="flex justify-end gap-1">
                   <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={`View ${doctor.fullName}`}><Link to={`/doctors/${doctor.id}`} aria-label={`View ${doctor.fullName}`}><Eye className="h-4 w-4" /></Link></Button>
-                  <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={`Edit ${doctor.fullName}`}><Link to={`/doctors/${doctor.id}/edit`} aria-label={`Edit ${doctor.fullName}`}><Pencil className="h-4 w-4" /></Link></Button>
+                  {isAdmin && <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={`Edit ${doctor.fullName}`}><Link to={`/doctors/${doctor.id}/edit`} aria-label={`Edit ${doctor.fullName}`}><Pencil className="h-4 w-4" /></Link></Button>}
                   <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={`View ${doctor.fullName} schedule`}><Link to={`/doctors/${doctor.id}/schedule`} aria-label={`View ${doctor.fullName} schedule`}><CalendarDays className="h-4 w-4" /></Link></Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:bg-red-50 hover:text-red-600" onClick={() => onDelete(doctor)} aria-label={`Delete ${doctor.fullName}`}><Trash2 className="h-4 w-4" /></Button>
+                  {isAdmin && <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:bg-red-50 hover:text-red-600" onClick={() => onDelete(doctor)} aria-label={`Delete ${doctor.fullName}`}><Trash2 className="h-4 w-4" /></Button>}
                 </div></td>
               </tr>
             ))}
@@ -71,7 +73,7 @@ export function DoctorTable({ doctors, sort, onSort, onDelete }) {
                 <div className="mt-3 flex gap-2 border-t border-border pt-3">
                   <Button asChild variant="outline" size="sm" className="flex-1"><Link to={`/doctors/${doctor.id}`}><Eye className="h-3.5 w-3.5" />Profile</Link></Button>
                   <Button asChild variant="outline" size="sm" className="flex-1"><Link to={`/doctors/${doctor.id}/schedule`}><CalendarDays className="h-3.5 w-3.5" />Schedule</Link></Button>
-                  <Button variant="ghost" size="icon" className="h-9 w-9 text-red-600 hover:bg-red-50" onClick={() => onDelete(doctor)} aria-label={`Delete ${doctor.fullName}`}><Trash2 className="h-4 w-4" /></Button>
+                  {isAdmin && <Button variant="ghost" size="icon" className="h-9 w-9 text-red-600 hover:bg-red-50" onClick={() => onDelete(doctor)} aria-label={`Delete ${doctor.fullName}`}><Trash2 className="h-4 w-4" /></Button>}
                 </div>
               </div>
             </div>

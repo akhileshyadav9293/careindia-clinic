@@ -6,6 +6,11 @@ export const DEMO_CREDENTIALS = Object.freeze({
   password: 'admin123',
 });
 
+export const DEMO_OPERATOR_CREDENTIALS = Object.freeze({
+  email: 'operator@careindia.com',
+  password: 'operator123',
+});
+
 export const STORAGE_KEYS = Object.freeze({
   auth: 'careindia.auth.session',
   sidebar: 'careindia.sidebar.collapsed',
@@ -14,4 +19,8 @@ export const STORAGE_KEYS = Object.freeze({
   doctors: 'careindia.doctors',
   appointments: 'careindia.appointments',
   consultations: 'careindia.consultations',
+  operatorPermissions: 'careindia.operator.permissions',
+  invoices: 'careindia.invoices',
+  payments: 'careindia.payments',
+  receipts: 'careindia.receipts',
 });

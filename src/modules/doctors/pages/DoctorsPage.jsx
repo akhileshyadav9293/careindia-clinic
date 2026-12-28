@@ -12,6 +12,7 @@ import { DeleteDoctorDialog } from '@/modules/doctors/components/DeleteDoctorDia
 import { PatientPagination } from '@/modules/patients/components/PatientPagination';
 import { doctorService } from '@/modules/doctors/services/doctorService';
 import { selectDoctorStats, useDoctorStore } from '@/store/doctorStore';
+import { useIsAdmin } from '@/hooks/usePermission';
 
 const initialFilters = { query: '', specialization: '', experience: '', status: '', availability: '' };
 
@@ -32,6 +33,7 @@ export default function DoctorsPage() {
   const specializations = useDoctorStore((state) => state.specializations);
   const deleteDoctor = useDoctorStore((state) => state.deleteDoctor);
   const stats = useDoctorStore(useShallow(selectDoctorStats));
+  const isAdmin = useIsAdmin();
   const [filters, setFilters] = useState(initialFilters);
   const [sort, setSort] = useState({ key: 'fullName', direction: 'asc' });
   const [page, setPage] = useState(1);
@@ -61,7 +63,7 @@ export default function DoctorsPage() {
     <section className="page-enter space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div><h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Doctors</h1><p className="mt-1 text-sm text-muted-foreground">Manage your clinical team, qualifications and weekly availability.</p></div>
-        <div className="flex gap-2"><Button variant="outline" onClick={() => { exportCsv(filtered); toast.success(`Exported ${filtered.length} doctor records`); }}><Download className="h-4 w-4" /><span className="hidden sm:inline">Export CSV</span><span className="sm:hidden">Export</span></Button><Button asChild><Link to="/doctors/new"><Plus className="h-4 w-4" />Add Doctor</Link></Button></div>
+        <div className="flex gap-2"><Button variant="outline" onClick={() => { exportCsv(filtered); toast.success(`Exported ${filtered.length} doctor records`); }}><Download className="h-4 w-4" /><span className="hidden sm:inline">Export CSV</span><span className="sm:hidden">Export</span></Button>{isAdmin && <Button asChild><Link to="/doctors/new"><Plus className="h-4 w-4" />Add Doctor</Link></Button>}</div>
       </div>
       <DoctorStats stats={stats} />
       <Card className="overflow-hidden">

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { PatientAvatar } from './PatientAvatar';
 import { PatientStatusBadge } from './PatientStatusBadge';
 import { calculateAge } from '@/modules/patients/utils/patientUtils';
+import { usePermission } from '@/hooks/usePermission';
 
 const columns = [
   { key: 'fullName', label: 'Patient' },
@@ -31,6 +32,8 @@ function SortHeader({ column, sort, onSort }) {
 }
 
 export function PatientTable({ patients, sort, onSort, onDelete }) {
+  const canEdit = usePermission('patients.edit');
+  const canDelete = usePermission('patients.delete');
   if (patients.length === 0) {
     return (
       <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center">
@@ -88,10 +91,10 @@ export function PatientTable({ patients, sort, onSort, onDelete }) {
                     <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={`View ${patient.fullName}`}>
                       <Link to={`/patients/${patient.id}`} aria-label={`View ${patient.fullName}`}><Eye className="h-4 w-4" /></Link>
                     </Button>
-                    <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={`Edit ${patient.fullName}`}>
+                    {canEdit && <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={`Edit ${patient.fullName}`}>
                       <Link to={`/patients/${patient.id}/edit`} aria-label={`Edit ${patient.fullName}`}><Pencil className="h-4 w-4" /></Link>
-                    </Button>
-                    <Button
+                    </Button>}
+                    {canDelete && <Button
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-slate-400 hover:bg-red-50 hover:text-red-600"
@@ -100,7 +103,7 @@ export function PatientTable({ patients, sort, onSort, onDelete }) {
                       aria-label={`Delete ${patient.fullName}`}
                     >
                       <Trash2 className="h-4 w-4" />
-                    </Button>
+                    </Button>}
                   </div>
                 </td>
               </tr>
@@ -132,12 +135,12 @@ export function PatientTable({ patients, sort, onSort, onDelete }) {
                   <Button asChild variant="outline" size="sm" className="flex-1">
                     <Link to={`/patients/${patient.id}`}><Eye className="h-3.5 w-3.5" />View</Link>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="flex-1">
+                  {canEdit && <Button asChild variant="outline" size="sm" className="flex-1">
                     <Link to={`/patients/${patient.id}/edit`}><Pencil className="h-3.5 w-3.5" />Edit</Link>
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-9 w-9 text-red-600 hover:bg-red-50" onClick={() => onDelete(patient)} aria-label={`Delete ${patient.fullName}`}>
+                  </Button>}
+                  {canDelete && <Button variant="ghost" size="icon" className="h-9 w-9 text-red-600 hover:bg-red-50" onClick={() => onDelete(patient)} aria-label={`Delete ${patient.fullName}`}>
                     <Trash2 className="h-4 w-4" />
-                  </Button>
+                  </Button>}
                 </div>
               </div>
             </div>

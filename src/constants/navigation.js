@@ -11,13 +11,13 @@ import {
 } from 'lucide-react';
 
 export const navigationItems = [
-  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { label: 'Patients', path: '/patients', icon: Users },
-  { label: 'Doctors', path: '/doctors', icon: Stethoscope },
-  { label: 'Appointments', path: '/appointments', icon: CalendarDays },
-  { label: 'Consultations', path: '/consultations', icon: ClipboardPlus },
-  { label: 'Billing', path: '/billing', icon: CreditCard },
-  { label: 'Reports', path: '/reports', icon: ChartNoAxesCombined },
-  { label: 'Notifications', path: '/notifications', icon: Bell },
-  { label: 'Settings', path: '/settings', icon: Settings },
+  { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
+  { label: 'Patients', path: '/patients', icon: Users, permission: 'patients.view' },
+  { label: 'Doctors', path: '/doctors', icon: Stethoscope, permission: 'doctors.view' },
+  { label: 'Appointments', path: '/appointments', icon: CalendarDays, permission: 'appointments.view' },
+  { label: 'Consultations', path: '/consultations', icon: ClipboardPlus, permission: 'consultations.view' },
+  { label: 'Billing', path: '/billing', icon: CreditCard, permission: 'billing.view' },
+  { label: 'Reports', path: '/reports', icon: ChartNoAxesCombined, permission: 'reports.view' },
+  { label: 'Notifications', path: '/notifications', icon: Bell, permission: 'notifications.view' },
+  { label: 'Settings', path: '/settings', icon: Settings, adminOnly: true },
 ];

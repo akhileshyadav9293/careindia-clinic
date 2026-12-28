@@ -8,20 +8,24 @@ import { BrandLogo } from '@/components/branding/BrandLogo';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { APP_NAME, APP_TAGLINE, DEMO_CREDENTIALS } from '@/constants/app';
+import { APP_NAME, APP_TAGLINE, DEMO_CREDENTIALS, DEMO_OPERATOR_CREDENTIALS } from '@/constants/app';
 import { loginSchema } from '@/modules/auth/validations/loginSchema';
 import { useAuthStore } from '@/store/authStore';
+import { usePermissionStore } from '@/store/permissionStore';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [accountType, setAccountType] = useState('admin');
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, login } = useAuthStore();
+  const operatorPermissions = usePermissionStore((state) => state.operatorPermissions);
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
+    setValue,
   } = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
@@ -38,8 +42,22 @@ export default function LoginPage() {
     }
 
     toast.success(`Welcome back to ${APP_NAME}`);
-    const destination = location.state?.from?.pathname || '/dashboard';
+    const operatorHome = [
+      ['dashboard.view', '/dashboard'],
+      ['patients.view', '/patients'],
+      ['appointments.view', '/appointments'],
+    ].find(([permission]) => operatorPermissions.includes(permission))?.[1] || '/access-denied';
+    const destination = accountType === 'operator'
+      ? operatorHome
+      : location.state?.from?.pathname || '/dashboard';
     navigate(destination, { replace: true });
+  };
+
+  const chooseAccount = (type) => {
+    setAccountType(type);
+    const credentials = type === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS;
+    setValue('email', credentials.email, { shouldValidate: true });
+    setValue('password', credentials.password, { shouldValidate: true });
   };
 
   return (
@@ -68,6 +86,23 @@ export default function LoginPage() {
           </div>
 
           <form className="space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
+              {[
+                ['admin', 'Admin', 'Full access'],
+                ['operator', 'Operator', 'Assigned access'],
+              ].map(([value, label, helper]) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => chooseAccount(value)}
+                  aria-pressed={accountType === value}
+                  className={`rounded-lg px-3 py-2.5 text-left transition ${accountType === value ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                >
+                  <span className="block text-sm font-semibold">{label}</span>
+                  <span className="block text-[10px]">{helper}</span>
+                </button>
+              ))}
+            </div>
             <div>
               <label htmlFor="email" className="mb-2 block text-sm font-medium text-foreground">
                 Email address
@@ -131,7 +166,7 @@ export default function LoginPage() {
                   Signing in...
                 </>
               ) : (
-                'Sign in to dashboard'
+                'Sign in'
               )}
             </Button>
           </form>
@@ -142,11 +177,11 @@ export default function LoginPage() {
                 <ShieldCheck className="h-[18px] w-[18px]" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-primary">Demo credentials</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">{accountType === 'admin' ? 'Admin' : 'Operator'} demo credentials</p>
                 <p className="mt-1 break-all text-sm text-slate-600">
-                  <span className="font-medium text-foreground">{DEMO_CREDENTIALS.email}</span>
+                  <span className="font-medium text-foreground">{(accountType === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS).email}</span>
                   <span className="mx-2 text-slate-300">/</span>
-                  <span className="font-mono font-semibold text-foreground">{DEMO_CREDENTIALS.password}</span>
+                  <span className="font-mono font-semibold text-foreground">{(accountType === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS).password}</span>
                 </p>
               </div>
             </div>

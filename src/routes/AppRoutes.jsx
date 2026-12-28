@@ -1,7 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from './ProtectedRoute';
+import { PermissionRoute } from './PermissionRoute';
+import { AdminRoute } from './AdminRoute';
 import LoginPage from '@/modules/auth/pages/LoginPage';
+import AccessDeniedPage from '@/modules/auth/pages/AccessDeniedPage';
 import DashboardPage from '@/modules/dashboard/pages/DashboardPage';
 import PatientsPage from '@/modules/patients/pages/PatientsPage';
 import AddPatientPage from '@/modules/patients/pages/AddPatientPage';
@@ -22,7 +25,15 @@ import StartConsultationPage from '@/modules/consultations/pages/StartConsultati
 import EditConsultationPage from '@/modules/consultations/pages/EditConsultationPage';
 import ConsultationDetailsPage from '@/modules/consultations/pages/ConsultationDetailsPage';
 import PatientConsultationHistoryPage from '@/modules/consultations/pages/PatientConsultationHistoryPage';
-import BillingPage from '@/modules/billing/pages/BillingPage';
+import BillingDashboardPage from '@/modules/billing/pages/BillingDashboardPage';
+import InvoicesPage from '@/modules/billing/pages/InvoicesPage';
+import CreateInvoicePage from '@/modules/billing/pages/CreateInvoicePage';
+import EditInvoicePage from '@/modules/billing/pages/EditInvoicePage';
+import InvoiceDetailsPage from '@/modules/billing/pages/InvoiceDetailsPage';
+import PaymentsPage from '@/modules/billing/pages/PaymentsPage';
+import PaymentDetailsPage from '@/modules/billing/pages/PaymentDetailsPage';
+import OutstandingDuesPage from '@/modules/billing/pages/OutstandingDuesPage';
+import ReceiptDetailsPage from '@/modules/billing/pages/ReceiptDetailsPage';
 import ReportsPage from '@/modules/reports/pages/ReportsPage';
 import NotificationsPage from '@/modules/notifications/pages/NotificationsPage';
 import SettingsPage from '@/modules/settings/pages/SettingsPage';
@@ -34,30 +45,53 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/patients" element={<PatientsPage />} />
-          <Route path="/patients/new" element={<AddPatientPage />} />
-          <Route path="/patients/:id" element={<PatientDetailsPage />} />
-          <Route path="/patients/:id/edit" element={<EditPatientPage />} />
-          <Route path="/doctors" element={<DoctorsPage />} />
-          <Route path="/doctors/new" element={<AddDoctorPage />} />
-          <Route path="/doctors/:id" element={<DoctorDetailsPage />} />
-          <Route path="/doctors/:id/edit" element={<EditDoctorPage />} />
-          <Route path="/doctors/:id/schedule" element={<DoctorSchedulePage />} />
-          <Route path="/appointments" element={<AppointmentsPage />} />
-          <Route path="/appointments/new" element={<AddAppointmentPage />} />
-          <Route path="/appointments/calendar" element={<AppointmentCalendarPage />} />
-          <Route path="/appointments/:id" element={<AppointmentDetailsPage />} />
-          <Route path="/appointments/:id/edit" element={<EditAppointmentPage />} />
-          <Route path="/consultations" element={<ConsultationsPage />} />
-          <Route path="/consultations/new" element={<StartConsultationPage />} />
-          <Route path="/consultations/patient/:patientId" element={<PatientConsultationHistoryPage />} />
-          <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
-          <Route path="/consultations/:id/edit" element={<EditConsultationPage />} />
-          <Route path="/billing" element={<BillingPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+          <Route element={<PermissionRoute permission="dashboard.view" />}><Route path="/dashboard" element={<DashboardPage />} /></Route>
+          <Route path="/access-denied" element={<AccessDeniedPage />} />
+          <Route element={<PermissionRoute permission="patients.view" />}><Route path="/patients" element={<PatientsPage />} /></Route>
+          <Route element={<PermissionRoute permission="patients.create" />}><Route path="/patients/new" element={<AddPatientPage />} /></Route>
+          <Route element={<PermissionRoute permission="patients.view" />}><Route path="/patients/:id" element={<PatientDetailsPage />} /></Route>
+          <Route element={<PermissionRoute permission="patients.edit" />}><Route path="/patients/:id/edit" element={<EditPatientPage />} /></Route>
+          <Route element={<PermissionRoute permission="doctors.view" />}>
+            <Route path="/doctors" element={<DoctorsPage />} />
+            <Route path="/doctors/:id" element={<DoctorDetailsPage />} />
+            <Route path="/doctors/:id/schedule" element={<DoctorSchedulePage />} />
+          </Route>
+          <Route element={<AdminRoute />}>
+            <Route path="/doctors/new" element={<AddDoctorPage />} />
+            <Route path="/doctors/:id/edit" element={<EditDoctorPage />} />
+          </Route>
+          <Route element={<PermissionRoute permission="appointments.view" />}>
+            <Route path="/appointments" element={<AppointmentsPage />} />
+            <Route path="/appointments/calendar" element={<AppointmentCalendarPage />} />
+            <Route path="/appointments/:id" element={<AppointmentDetailsPage />} />
+          </Route>
+          <Route element={<PermissionRoute permission="appointments.create" />}><Route path="/appointments/new" element={<AddAppointmentPage />} /></Route>
+          <Route element={<PermissionRoute permission="appointments.edit" />}><Route path="/appointments/:id/edit" element={<EditAppointmentPage />} /></Route>
+          <Route element={<PermissionRoute permission="consultations.view" />}>
+            <Route path="/consultations" element={<ConsultationsPage />} />
+            <Route path="/consultations/patient/:patientId" element={<PatientConsultationHistoryPage />} />
+            <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
+          </Route>
+          <Route element={<AdminRoute />}>
+            <Route path="/consultations/new" element={<StartConsultationPage />} />
+            <Route path="/consultations/:id/edit" element={<EditConsultationPage />} />
+          </Route>
+          <Route element={<PermissionRoute permission="billing.view" />}>
+            <Route path="/billing" element={<BillingDashboardPage />} />
+            <Route path="/billing/invoices" element={<InvoicesPage />} />
+            <Route path="/billing/invoices/:id" element={<InvoiceDetailsPage />} />
+            <Route path="/billing/payments" element={<PaymentsPage />} />
+            <Route path="/billing/payments/:id" element={<PaymentDetailsPage />} />
+            <Route path="/billing/outstanding" element={<OutstandingDuesPage />} />
+            <Route path="/billing/receipts/:id" element={<ReceiptDetailsPage />} />
+          </Route>
+          <Route element={<AdminRoute />}>
+            <Route path="/billing/invoices/new" element={<CreateInvoicePage />} />
+            <Route path="/billing/invoices/:id/edit" element={<EditInvoicePage />} />
+          </Route>
+          <Route element={<PermissionRoute permission="reports.view" />}><Route path="/reports" element={<ReportsPage />} /></Route>
+          <Route element={<PermissionRoute permission="notifications.view" />}><Route path="/notifications" element={<NotificationsPage />} /></Route>
+          <Route element={<AdminRoute />}><Route path="/settings" element={<SettingsPage />} /></Route>
         </Route>
       </Route>
 

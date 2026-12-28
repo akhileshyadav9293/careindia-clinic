@@ -11,6 +11,7 @@ import { PatientPagination } from '@/modules/patients/components/PatientPaginati
 import { PatientTable } from '@/modules/patients/components/PatientTable';
 import { patientService } from '@/modules/patients/services/patientService';
 import { selectPatientStats, usePatientStore } from '@/modules/patients/store/patientStore';
+import { usePermission } from '@/hooks/usePermission';
 
 const emptyFilters = {
   query: '',
@@ -48,6 +49,7 @@ export default function PatientsPage() {
   const patients = usePatientStore((state) => state.patients);
   const deletePatient = usePatientStore((state) => state.deletePatient);
   const stats = usePatientStore(useShallow(selectPatientStats));
+  const canCreate = usePermission('patients.create');
   const [filters, setFilters] = useState(emptyFilters);
   const [sort, setSort] = useState({ key: 'registrationDate', direction: 'desc' });
   const [page, setPage] = useState(1);
@@ -115,9 +117,9 @@ export default function PatientsPage() {
           }}>
             <Download className="h-4 w-4" /> <span className="hidden sm:inline">Export CSV</span><span className="sm:hidden">Export</span>
           </Button>
-          <Button asChild>
+          {canCreate && <Button asChild>
             <Link to="/patients/new"><Plus className="h-4 w-4" />Add Patient</Link>
-          </Button>
+          </Button>}
         </div>
       </div>
 

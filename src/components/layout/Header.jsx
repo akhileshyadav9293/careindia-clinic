@@ -5,11 +5,14 @@ import { Button } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
+import { useIsAdmin, usePermission } from '@/hooks/usePermission';
 
 export function Header() {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const openMobileSidebar = useUiStore((state) => state.openMobileSidebar);
+  const isAdmin = useIsAdmin();
+  const canViewNotifications = usePermission('notifications.view');
   const [profileOpen, setProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -29,7 +32,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur md:px-6 lg:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <Button
+        {canViewNotifications && <Button
           variant="ghost"
           size="icon"
           className="lg:hidden"
@@ -37,7 +40,7 @@ export function Header() {
           aria-label="Open navigation"
         >
           <Menu className="h-5 w-5" />
-        </Button>
+        </Button>}
         <label className="group relative hidden w-full max-w-md sm:block">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 group-focus-within:text-primary"
@@ -80,7 +83,7 @@ export function Header() {
             </span>
             <span className="hidden md:block">
               <span className="block max-w-36 truncate text-sm font-semibold text-foreground">{user?.name}</span>
-              <span className="block text-xs text-muted-foreground">{user?.role}</span>
+              <span className="block text-xs text-muted-foreground">{user?.roleLabel || user?.role}</span>
             </span>
             <ChevronDown className="hidden h-4 w-4 text-slate-400 md:block" />
           </button>
@@ -94,15 +97,17 @@ export function Header() {
                 <p className="text-sm font-semibold text-foreground">{user?.name}</p>
                 <p className="text-xs text-muted-foreground">{user?.email}</p>
               </div>
-              <Link
-                to="/settings"
-                onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-mint hover:text-primary"
-                role="menuitem"
-              >
-                <Settings className="h-4 w-4" />
-                Profile settings
-              </Link>
+              {isAdmin && (
+                <Link
+                  to="/settings"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-mint hover:text-primary"
+                  role="menuitem"
+                >
+                  <Settings className="h-4 w-4" />
+                  Profile settings
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}

@@ -15,6 +15,7 @@ import { PatientPagination } from '@/modules/patients/components/PatientPaginati
 import { usePatientStore } from '@/modules/patients/store/patientStore';
 import { selectAppointmentStats, useAppointmentStore } from '@/store/appointmentStore';
 import { useDoctorStore } from '@/store/doctorStore';
+import { usePermission } from '@/hooks/usePermission';
 
 const initialFilters = { query: '', date: '', fromDate: '', toDate: '', doctorId: '', patientId: '', specialization: '', status: '', type: '', paymentStatus: '' };
 
@@ -34,6 +35,7 @@ export default function AppointmentsPage() {
   const reschedule = useAppointmentStore((state) => state.rescheduleAppointment);
   const doctors = useDoctorStore((state) => state.doctors);
   const patients = usePatientStore((state) => state.patients);
+  const canCreate = usePermission('appointments.create');
   const [filters, setFilters] = useState(initialFilters);
   const [sort, setSort] = useState({ key: 'date', direction: 'desc' });
   const [page, setPage] = useState(1);
@@ -55,7 +57,7 @@ export default function AppointmentsPage() {
   const handleReschedule = (data) => { try { reschedule(rescheduleTarget.id,data); toast.success('Appointment rescheduled'); setRescheduleTarget(null); } catch(error) { toast.error(error.message); } };
 
   return <section className="page-enter space-y-6">
-    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><h1 className="text-2xl font-bold sm:text-3xl">Appointments</h1><p className="mt-1 text-sm text-muted-foreground">Book, track and coordinate every clinic visit.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { exportCsv(filtered); toast.success(`Exported ${filtered.length} appointments`); }}><Download className="h-4 w-4" /><span className="hidden sm:inline">Export CSV</span><span className="sm:hidden">Export</span></Button><Button asChild variant="outline"><Link to="/appointments/calendar"><CalendarDays className="h-4 w-4" />Calendar</Link></Button><Button asChild><Link to="/appointments/new"><Plus className="h-4 w-4" />Book Appointment</Link></Button></div></div>
+    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"><div><h1 className="text-2xl font-bold sm:text-3xl">Appointments</h1><p className="mt-1 text-sm text-muted-foreground">Book, track and coordinate every clinic visit.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { exportCsv(filtered); toast.success(`Exported ${filtered.length} appointments`); }}><Download className="h-4 w-4" /><span className="hidden sm:inline">Export CSV</span><span className="sm:hidden">Export</span></Button><Button asChild variant="outline"><Link to="/appointments/calendar"><CalendarDays className="h-4 w-4" />Calendar</Link></Button>{canCreate && <Button asChild><Link to="/appointments/new"><Plus className="h-4 w-4" />Book Appointment</Link></Button>}</div></div>
     <AppointmentStats stats={stats} appointments={appointments} />
     <Card className="overflow-hidden"><div className="border-b border-border p-4 sm:p-5"><AppointmentFilters filters={filters} doctors={doctors} patients={patients} specializations={[...new Set(doctors.map((item) => item.specialization))]} count={filtered.length} onChange={(key,value) => { setFilters((current) => ({ ...current,[key]:value })); setPage(1); }} onClear={() => { setFilters(initialFilters); setPage(1); }} /></div><AppointmentTable appointments={filtered.slice((page-1)*pageSize,page*pageSize)} sort={sort} onSort={(key) => setSort((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }))} onReschedule={setRescheduleTarget} onStatus={setStatusTarget} onCancel={setCancelTarget} /><PatientPagination page={page} pageSize={pageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} /></Card>
     <AppointmentStatusDialog appointment={statusTarget} onClose={() => setStatusTarget(null)} onSubmit={handleStatus} />

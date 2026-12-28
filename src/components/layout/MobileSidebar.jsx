@@ -6,9 +6,17 @@ import { Button } from '@/components/ui/Button';
 import { navigationItems } from '@/constants/navigation';
 import { useUiStore } from '@/store/uiStore';
 import { cn } from '@/utils/cn';
+import { useAuthStore } from '@/store/authStore';
+import { usePermissionStore } from '@/store/permissionStore';
+import { canPermission } from '@/hooks/usePermission';
 
 export function MobileSidebar() {
   const { mobileSidebarOpen, closeMobileSidebar } = useUiStore();
+  const role = useAuthStore((state) => state.user?.role);
+  const operatorPermissions = usePermissionStore((state) => state.operatorPermissions);
+  const allowedItems = navigationItems.filter((item) =>
+    item.adminOnly ? role === 'admin' : canPermission(role, operatorPermissions, item.permission),
+  );
 
   useEffect(() => {
     if (!mobileSidebarOpen) return undefined;
@@ -48,7 +56,7 @@ export function MobileSidebar() {
           </Button>
         </div>
         <nav className="space-y-1 overflow-y-auto p-4" aria-label="Mobile main navigation">
-          {navigationItems.map(({ label, path, icon: Icon }) => (
+          {allowedItems.map(({ label, path, icon: Icon }) => (
             <NavLink
               key={path}
               to={path}

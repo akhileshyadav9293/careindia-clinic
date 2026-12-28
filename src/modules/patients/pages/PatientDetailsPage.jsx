@@ -11,6 +11,7 @@ import { PatientStatusBadge } from '@/modules/patients/components/PatientStatusB
 import { createPatientAppointmentHistory, createPatientPaymentHistory } from '@/modules/patients/data/patientData';
 import { usePatientStore } from '@/modules/patients/store/patientStore';
 import { calculateAge } from '@/modules/patients/utils/patientUtils';
+import { usePermission } from '@/hooks/usePermission';
 
 const rupee = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 
@@ -18,6 +19,9 @@ export default function PatientDetailsPage() {
   const { id } = useParams();
   const patient = usePatientStore((state) => state.getPatientById(id));
   const patientIndex = usePatientStore((state) => state.patients.findIndex((item) => item.id === patient?.id));
+  const canEdit = usePermission('patients.edit');
+  const canBook = usePermission('appointments.create');
+  const canBill = usePermission('billing.view');
   const appointments = useMemo(
     () => patient ? createPatientAppointmentHistory(patient, Math.max(patientIndex, 0)) : [],
     [patient, patientIndex],
@@ -79,12 +83,12 @@ export default function PatientDetailsPage() {
               </div>
             </div>
             <div className="flex flex-col gap-2 min-[420px]:flex-row">
-              <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
+              {canEdit && <Button asChild variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20">
                 <Link to={`/patients/${patient.id}/edit`}><Pencil className="h-4 w-4" />Edit profile</Link>
-              </Button>
-              <Button asChild className="bg-white text-primary hover:bg-mint">
+              </Button>}
+              {canBook && <Button asChild className="bg-white text-primary hover:bg-mint">
                 <Link to="/appointments/new"><CalendarPlus className="h-4 w-4" />Book appointment</Link>
-              </Button>
+              </Button>}
             </div>
           </div>
         </div>
@@ -94,14 +98,14 @@ export default function PatientDetailsPage() {
               <a href={`tel:${patient.mobile.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-primary"><Phone className="h-4 w-4 text-slate-400" />{patient.mobile}</a>
               {patient.email && <a href={`mailto:${patient.email}`} className="flex items-center gap-2 hover:text-primary"><Mail className="h-4 w-4 text-slate-400" />{patient.email}</a>}
             </div>
-            <Button
+            {canBill && <Button
               variant="outline"
               size="sm"
               onClick={() => toast.info('Billing opens in Step 05. No invoice has been generated.')}
               asChild
             >
               <Link to="/billing"><CircleDollarSign className="h-4 w-4" />Generate invoice</Link>
-            </Button>
+            </Button>}
           </div>
         </CardContent>
       </Card>
