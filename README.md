@@ -117,6 +117,21 @@ Step 04 includes:
 
 Doctor data and specializations are stored through the centralized `storageService`. Appointment and review content is fictional and does not implement booking or real clinical records.
 
+## Appointment management
+
+Step 05 includes:
+
+- Persisted appointment CRUD with monotonic `CI-APT-1001` identifiers
+- Patient and doctor selection from the existing module stores
+- Doctor-hours, break, and duration-aware slot generation
+- Interval-based double-booking prevention and patient overlap warnings
+- Searchable, filterable, sortable appointment directory with CSV export
+- Status transitions, rescheduling, cancellation, and activity history
+- Month, week, and day calendar views with filters and navigation
+- Live dashboard appointment totals, status distribution, and upcoming visits
+
+Appointments store demo fee information only. No real payment collection, consultation, prescription, notification, or video-call workflow is implemented.
+
 ## Foundation notes
 
 - Responsive collapsible desktop sidebar and mobile drawer

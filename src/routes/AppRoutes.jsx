@@ -13,7 +13,10 @@ import EditDoctorPage from '@/modules/doctors/pages/EditDoctorPage';
 import DoctorDetailsPage from '@/modules/doctors/pages/DoctorDetailsPage';
 import DoctorSchedulePage from '@/modules/doctors/pages/DoctorSchedulePage';
 import AppointmentsPage from '@/modules/appointments/pages/AppointmentsPage';
-import NewAppointmentPage from '@/modules/appointments/pages/NewAppointmentPage';
+import AddAppointmentPage from '@/modules/appointments/pages/AddAppointmentPage';
+import EditAppointmentPage from '@/modules/appointments/pages/EditAppointmentPage';
+import AppointmentDetailsPage from '@/modules/appointments/pages/AppointmentDetailsPage';
+import AppointmentCalendarPage from '@/modules/appointments/pages/AppointmentCalendarPage';
 import ConsultationsPage from '@/modules/consultations/pages/ConsultationsPage';
 import BillingPage from '@/modules/billing/pages/BillingPage';
 import ReportsPage from '@/modules/reports/pages/ReportsPage';
@@ -38,7 +41,10 @@ export function AppRoutes() {
           <Route path="/doctors/:id/edit" element={<EditDoctorPage />} />
           <Route path="/doctors/:id/schedule" element={<DoctorSchedulePage />} />
           <Route path="/appointments" element={<AppointmentsPage />} />
-          <Route path="/appointments/new" element={<NewAppointmentPage />} />
+          <Route path="/appointments/new" element={<AddAppointmentPage />} />
+          <Route path="/appointments/calendar" element={<AppointmentCalendarPage />} />
+          <Route path="/appointments/:id" element={<AppointmentDetailsPage />} />
+          <Route path="/appointments/:id/edit" element={<EditAppointmentPage />} />
           <Route path="/consultations" element={<ConsultationsPage />} />
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/reports" element={<ReportsPage />} />

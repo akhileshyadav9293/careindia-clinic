@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
 import { cn } from '@/utils/cn';
 import { AppointmentStatusBadge } from './AppointmentStatusBadge';
+import { formatAppointmentTime } from '@/modules/appointments/utils/appointmentHelpers';
 
 const filters = ['All', 'Confirmed', 'Pending', 'Completed'];
 
@@ -67,12 +68,12 @@ export function UpcomingAppointments({ appointments }) {
                     {appointment.doctor} · {appointment.specialty}
                   </p>
                   <div className="mt-2 flex items-center gap-2 sm:hidden">
-                    <span className="text-xs font-semibold text-primary">{appointment.time}</span>
+                    <span className="text-xs font-semibold text-primary">{formatAppointmentTime(appointment.time)}</span>
                     <AppointmentStatusBadge status={appointment.status} />
                   </div>
                 </div>
                 <div className="hidden shrink-0 text-right sm:block">
-                  <p className="text-xs font-bold text-foreground">{appointment.time}</p>
+                  <p className="text-xs font-bold text-foreground">{formatAppointmentTime(appointment.time)}</p>
                   <p className="mt-0.5 text-[11px] text-slate-400">{appointment.type}</p>
                 </div>
                 <div className="hidden w-[82px] shrink-0 text-right md:block">
