@@ -1,4 +1,4 @@
-import { Plus, QrCode, ReceiptText, WalletCards } from 'lucide-react';
+import { Plus, QrCode, ReceiptText, Wallet, WalletCards } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
@@ -8,15 +8,24 @@ import { BillingStats } from '@/modules/billing/components/BillingStats';
 import { OperatorQrModal } from '@/modules/billing/components/OperatorQrModal';
 import { RecentBillingActivity } from '@/modules/billing/components/RecentBillingActivity';
 import { rupee } from '@/modules/billing/utils/billingHelpers';
+import { rupeeWhole } from '@/modules/expenses/utils/expenseHelpers';
 import { selectBillingStats, useBillingStore } from '@/store/billingStore';
+import { useExpenseStore } from '@/store/expenseStore';
 import { useIsAdmin, usePermission } from '@/hooks/usePermission';
 
 export default function BillingDashboardPage() {
   const invoices = useBillingStore((state) => state.invoices);
   const payments = useBillingStore((state) => state.payments);
+  const expensePayments = useExpenseStore((state) => state.expensePayments);
   const stats = useMemo(() => selectBillingStats({ invoices, payments }), [invoices, payments]);
+  const paidExpensesTotal = useMemo(
+    () => expensePayments.reduce((sum, item) => sum + Number(item.amount || 0), 0),
+    [expensePayments],
+  );
+  const netCashFlow = stats.revenue - paidExpensesTotal;
   const isAdmin = useIsAdmin();
   const canCollect = usePermission('billing.view');
+  const canViewExpenses = usePermission('expenses.view');
   const [qrDeskOpen, setQrDeskOpen] = useState(false);
 
   const outstanding = [...invoices]
@@ -58,6 +67,33 @@ export default function BillingDashboardPage() {
       </div>
 
       <BillingStats stats={stats} />
+
+      <Card className="border-primary/15">
+        <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0B5261] to-[#17A2B8] text-white">
+              <Wallet className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Net Demo Cash Flow (Revenue Received − Paid Expenses)
+              </p>
+              <p className="mt-0.5 text-lg font-extrabold text-foreground">
+                {rupeeWhole.format(netCashFlow)}{' '}
+                <span className="text-xs font-medium text-muted-foreground">
+                  ({rupeeWhole.format(stats.revenue)} inflow − {rupeeWhole.format(paidExpensesTotal)} outflow)
+                </span>
+              </p>
+            </div>
+          </div>
+          {canViewExpenses && (
+            <Button asChild variant="outline" size="sm">
+              <Link to="/expenses">Open Expense Dashboard</Link>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+
       <BillingCharts payments={payments} invoices={invoices} methodDistribution={stats.methodDistribution} />
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_0.6fr]">

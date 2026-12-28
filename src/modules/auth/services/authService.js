@@ -1,4 +1,7 @@
 import { DEMO_CREDENTIALS, DEMO_OPERATOR_CREDENTIALS, STORAGE_KEYS } from '@/constants/app';
+import { activityLogService } from '@/modules/staff/services/activityLogService';
+import { roleService } from '@/modules/staff/services/roleService';
+import { staffService } from '@/modules/staff/services/staffService';
 import { storageService } from '@/services/storageService';
 
 const DEFAULT_PROFILES = Object.freeze({
@@ -97,24 +100,100 @@ export function resetProfile(roleCode) {
 }
 
 export async function authenticateDemoUser({ email, password }) {
-  await new Promise((resolve) => window.setTimeout(resolve, 450));
+  await new Promise((resolve) => window.setTimeout(resolve, 400));
 
   const normalizedEmail = email.trim().toLowerCase();
   const profiles = getProfiles();
 
-  const isAdmin =
+  // 1. Check primary Admin & Operator demo accounts
+  const isAdminDemo =
     (normalizedEmail === DEMO_CREDENTIALS.email || normalizedEmail === profiles.admin.email) &&
     password === DEMO_CREDENTIALS.password;
-  const isOperator =
+  if (isAdminDemo) {
+    const user = withRole(profiles.admin);
+    activityLogService.logActivity({
+      staffId: '1001',
+      staffCode: 'CI-STF-1001',
+      staffName: user.name,
+      action: 'Logged in',
+      detail: 'Signed into Admin workspace',
+      category: 'auth',
+    });
+    return { success: true, user };
+  }
+
+  const isOperatorDemo =
     (normalizedEmail === DEMO_OPERATOR_CREDENTIALS.email || normalizedEmail === profiles.operator.email) &&
     password === DEMO_OPERATOR_CREDENTIALS.password;
-
-  const user = isAdmin ? profiles.admin : isOperator ? profiles.operator : null;
-
-  return user
-    ? { success: true, user: withRole(user) }
-    : {
+  if (isOperatorDemo) {
+    const staffOperator = staffService.getStaffByLoginEmail(DEMO_OPERATOR_CREDENTIALS.email);
+    if (staffOperator && (staffOperator.status !== 'Active' || !staffOperator.loginAccess)) {
+      return {
         success: false,
-        message: 'Invalid email or password. Please use the demo credentials.',
+        message: 'This account has been deactivated by an administrator.',
       };
+    }
+    const user = withRole({
+      ...profiles.operator,
+      staffId: staffOperator?.id || '1002',
+      staffCode: staffOperator?.staffId || 'CI-STF-1002',
+      roleCode: staffOperator?.roleId || 'operator',
+    });
+    activityLogService.logActivity({
+      staffId: user.staffId,
+      staffCode: user.staffCode,
+      staffName: user.name,
+      action: 'Logged in',
+      detail: 'Signed into Operator workspace',
+      category: 'auth',
+    });
+    return { success: true, user };
+  }
+
+  // 2. Check Staff Directory login accounts
+  const staffMatch = staffService.getStaffByLoginEmail(normalizedEmail);
+  if (staffMatch) {
+    if (staffMatch.status !== 'Active' || !staffMatch.loginAccess) {
+      return {
+        success: false,
+        message: 'Your staff account is inactive or login access is disabled. Contact Admin.',
+      };
+    }
+    if (staffMatch.demoPassword !== password) {
+      return {
+        success: false,
+        message: 'Invalid email or password. Please check your demo credentials.',
+      };
+    }
+    const roleRecord = roleService.getRoleById(staffMatch.roleId);
+    const user = withRole({
+      id: staffMatch.id,
+      staffId: staffMatch.id,
+      staffCode: staffMatch.staffId,
+      name: staffMatch.fullName,
+      email: staffMatch.loginEmail,
+      phone: staffMatch.mobile,
+      profilePhoto: staffMatch.profilePhoto || '',
+      roleCode: staffMatch.roleId,
+      roleLabel: roleRecord?.name || staffMatch.designation,
+      department: staffMatch.department,
+      shift: staffMatch.employmentType,
+      bio: staffMatch.notes || `${staffMatch.designation} · ${staffMatch.department}`,
+      initials: computeInitials(staffMatch.fullName),
+    });
+    activityLogService.logActivity({
+      staffId: staffMatch.id,
+      staffCode: staffMatch.staffId,
+      staffName: staffMatch.fullName,
+      action: 'Logged in',
+      detail: `Signed in as ${user.roleLabel}`,
+      category: 'auth',
+    });
+    return { success: true, user };
+  }
+
+  return {
+    success: false,
+    message: 'Invalid email or password. Please use valid demo credentials.',
+  };
 }

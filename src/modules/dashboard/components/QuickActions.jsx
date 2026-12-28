@@ -1,4 +1,4 @@
-import { CalendarPlus, ChevronRight, FilePlus2, Stethoscope, UserPlus } from 'lucide-react';
+import { CalendarPlus, ChevronRight, FilePlus2, ReceiptText, Stethoscope, UserCog, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/Card';
@@ -7,6 +7,8 @@ import { useIsAdmin, usePermission } from '@/hooks/usePermission';
 const actions = [
   { label: 'Add New Patient', description: 'Register a new patient', to: '/patients/new', icon: UserPlus, tone: 'bg-mint text-primary' },
   { label: 'Book Appointment', description: 'Schedule a patient visit', to: '/appointments/new', icon: CalendarPlus, tone: 'bg-teal-50 text-primary' },
+  { label: 'Add Expense', description: 'Submit clinic expense', to: '/expenses/new', icon: ReceiptText, tone: 'bg-amber-50 text-warning' },
+  { label: 'Add Staff', description: 'Create staff account', to: '/staff/new', icon: UserCog, tone: 'bg-mint text-primary' },
   { label: 'Add Doctor', description: 'Create a doctor profile', to: '/doctors/new', icon: Stethoscope, tone: 'bg-mint text-primary' },
   { label: 'Generate Invoice', description: 'Open billing workspace', to: '/billing', icon: FilePlus2, tone: 'bg-amber-50 text-warning', notice: 'Billing workflows open in a future step.' },
 ];
@@ -14,10 +16,14 @@ const actions = [
 export function QuickActions() {
   const canAddPatient = usePermission('patients.create');
   const canBookAppointment = usePermission('appointments.create');
+  const canAddExpense = usePermission('expenses.create');
+  const canAddStaff = usePermission('staff.create');
   const isAdmin = useIsAdmin();
   const allowedLabels = new Set([
     ...(canAddPatient ? ['Add New Patient'] : []),
     ...(canBookAppointment ? ['Book Appointment'] : []),
+    ...(canAddExpense ? ['Add Expense'] : []),
+    ...(canAddStaff ? ['Add Staff'] : []),
     ...(isAdmin ? ['Add Doctor', 'Generate Invoice'] : []),
   ]);
   const visibleActions = actions.filter((action) => allowedLabels.has(action.label));

@@ -5,9 +5,11 @@ import {
   ClipboardPlus,
   CreditCard,
   LayoutDashboard,
+  ReceiptText,
   Settings,
   ShieldCheck,
   Stethoscope,
+  UserCog,
   Users,
 } from 'lucide-react';
 
@@ -18,8 +20,11 @@ export const navigationItems = [
   { label: 'Appointments', path: '/appointments', icon: CalendarDays, permission: 'appointments.view' },
   { label: 'Consultations', path: '/consultations', icon: ClipboardPlus, permission: 'consultations.view' },
   { label: 'Billing', path: '/billing', icon: CreditCard, permission: 'billing.view' },
+  { label: 'Expenses', path: '/expenses', icon: ReceiptText, permission: 'expenses.view' },
+  { label: 'Staff', path: '/staff', icon: UserCog, permission: 'staff.view' },
   { label: 'Reports', path: '/reports', icon: ChartNoAxesCombined, permission: 'reports.view' },
   { label: 'Message Center', path: '/notifications', icon: Bell, permission: 'notifications.view' },
+  { label: 'Roles', path: '/settings/roles', icon: ShieldCheck, permission: 'roles.view' },
   { label: 'Permissions', path: '/permissions', icon: ShieldCheck, adminOnly: true },
   { label: 'Settings', path: '/settings', icon: Settings, adminOnly: true },
 ];

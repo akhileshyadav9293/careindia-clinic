@@ -12,6 +12,12 @@ import { APP_NAME, APP_TAGLINE, DEMO_CREDENTIALS, DEMO_OPERATOR_CREDENTIALS } fr
 import { loginSchema } from '@/modules/auth/validations/loginSchema';
 import { useAuthStore } from '@/store/authStore';
 import { usePermissionStore } from '@/store/permissionStore';
+import { hasPermission } from '@/modules/staff/utils/permissionHelpers';
+
+const staffQuickLogins = [
+  ['reception', 'Receptionist', 'reception@careindia.com', 'reception123'],
+  ['accountant', 'Accountant', 'accounts@careindia.com', 'accounts123'],
+];
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,7 +25,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, login } = useAuthStore();
-  const operatorPermissions = usePermissionStore((state) => state.operatorPermissions);
   const {
     register,
     handleSubmit,
@@ -42,19 +47,36 @@ export default function LoginPage() {
     }
 
     toast.success(`Welcome back to ${APP_NAME}`);
-    const operatorHome = [
+    const loggedUser = useAuthStore.getState().user;
+    const roleCode = loggedUser?.roleCode || loggedUser?.role || 'operator';
+    if (roleCode === 'admin' || roleCode === 'super_admin') {
+      navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
+      return;
+    }
+    const effective = usePermissionStore.getState().getEffectiveForUser(loggedUser);
+    const firstAllowed = [
       ['dashboard.view', '/dashboard'],
       ['patients.view', '/patients'],
       ['appointments.view', '/appointments'],
-    ].find(([permission]) => operatorPermissions.includes(permission))?.[1] || '/access-denied';
-    const destination = accountType === 'operator'
-      ? operatorHome
-      : location.state?.from?.pathname || '/dashboard';
-    navigate(destination, { replace: true });
+      ['consultations.view', '/consultations'],
+      ['doctors.view', '/doctors'],
+      ['billing.view', '/billing'],
+      ['expenses.view', '/expenses'],
+      ['staff.view', '/staff'],
+      ['reports.view', '/reports'],
+      ['notifications.view', '/notifications'],
+    ].find(([perm]) => hasPermission(effective, perm, roleCode))?.[1] || '/access-denied';
+    navigate(firstAllowed, { replace: true });
   };
 
   const chooseAccount = (type) => {
     setAccountType(type);
+    const quick = staffQuickLogins.find(([key]) => key === type);
+    if (quick) {
+      setValue('email', quick[2], { shouldValidate: true });
+      setValue('password', quick[3], { shouldValidate: true });
+      return;
+    }
     const credentials = type === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS;
     setValue('email', credentials.email, { shouldValidate: true });
     setValue('password', credentials.password, { shouldValidate: true });
@@ -86,22 +108,41 @@ export default function LoginPage() {
           </div>
 
           <form className="space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
-              {[
-                ['admin', 'Admin', 'Full access'],
-                ['operator', 'Operator', 'Assigned access'],
-              ].map(([value, label, helper]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => chooseAccount(value)}
-                  aria-pressed={accountType === value}
-                  className={`rounded-lg px-3 py-2.5 text-left transition ${accountType === value ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-                >
-                  <span className="block text-sm font-semibold">{label}</span>
-                  <span className="block text-[10px]">{helper}</span>
-                </button>
-              ))}
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted p-1">
+                {[
+                  ['admin', 'Admin', 'Full access'],
+                  ['operator', 'Operator', 'Assigned access'],
+                ].map(([value, label, helper]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => chooseAccount(value)}
+                    aria-pressed={accountType === value}
+                    className={`rounded-lg px-3 py-2.5 text-left transition ${accountType === value ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                  >
+                    <span className="block text-sm font-semibold">{label}</span>
+                    <span className="block text-[10px]">{helper}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="text-muted-foreground">Staff demo:</span>
+                {staffQuickLogins.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => chooseAccount(key)}
+                    className={`rounded-full px-2.5 py-0.5 font-semibold transition ${
+                      accountType === key
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div>
               <label htmlFor="email" className="mb-2 block text-sm font-medium text-foreground">
@@ -177,11 +218,24 @@ export default function LoginPage() {
                 <ShieldCheck className="h-[18px] w-[18px]" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-primary">{accountType === 'admin' ? 'Admin' : 'Operator'} demo credentials</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                  {accountType === 'admin'
+                    ? 'Admin'
+                    : accountType === 'operator'
+                      ? 'Operator'
+                      : staffQuickLogins.find(([k]) => k === accountType)?.[1] || 'Staff'}{' '}
+                  demo credentials
+                </p>
                 <p className="mt-1 break-all text-sm text-slate-600">
-                  <span className="font-medium text-foreground">{(accountType === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS).email}</span>
+                  <span className="font-medium text-foreground">
+                    {staffQuickLogins.find(([k]) => k === accountType)?.[2] ||
+                      (accountType === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS).email}
+                  </span>
                   <span className="mx-2 text-slate-300">/</span>
-                  <span className="font-mono font-semibold text-foreground">{(accountType === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS).password}</span>
+                  <span className="font-mono font-semibold text-foreground">
+                    {staffQuickLogins.find(([k]) => k === accountType)?.[3] ||
+                      (accountType === 'admin' ? DEMO_CREDENTIALS : DEMO_OPERATOR_CREDENTIALS).password}
+                  </span>
                 </p>
               </div>
             </div>

@@ -39,6 +39,21 @@ import ReportsPage from '@/modules/reports/pages/ReportsPage';
 import NotificationsPage from '@/modules/notifications/pages/NotificationsPage';
 import PermissionsPage from '@/modules/settings/pages/PermissionsPage';
 import SettingsPage from '@/modules/settings/pages/SettingsPage';
+import StaffPage from '@/modules/staff/pages/StaffPage';
+import AddStaffPage from '@/modules/staff/pages/AddStaffPage';
+import EditStaffPage from '@/modules/staff/pages/EditStaffPage';
+import StaffDetailsPage from '@/modules/staff/pages/StaffDetailsPage';
+import StaffAccessPage from '@/modules/staff/pages/StaffAccessPage';
+import RolesPage from '@/modules/staff/pages/RolesPage';
+import CreateRolePage from '@/modules/staff/pages/CreateRolePage';
+import ExpenseDashboardPage from '@/modules/expenses/pages/ExpenseDashboardPage';
+import ExpensesPage from '@/modules/expenses/pages/ExpensesPage';
+import AddExpensePage from '@/modules/expenses/pages/AddExpensePage';
+import EditExpensePage from '@/modules/expenses/pages/EditExpensePage';
+import ExpenseDetailsPage from '@/modules/expenses/pages/ExpenseDetailsPage';
+import ExpenseCategoriesPage from '@/modules/expenses/pages/ExpenseCategoriesPage';
+import ExpenseReportsPage from '@/modules/expenses/pages/ExpenseReportsPage';
+import SalaryManagementPage from '@/modules/expenses/pages/SalaryManagementPage';
 
 export function AppRoutes() {
   return (
@@ -94,6 +109,30 @@ export function AppRoutes() {
           </Route>
           <Route element={<PermissionRoute permission="reports.view" />}><Route path="/reports" element={<ReportsPage />} /></Route>
           <Route element={<PermissionRoute permission="notifications.view" />}><Route path="/notifications" element={<NotificationsPage />} /></Route>
+
+          <Route element={<PermissionRoute permission="staff.view" />}>
+            <Route path="/staff" element={<StaffPage />} />
+            <Route path="/staff/:id" element={<StaffDetailsPage />} />
+          </Route>
+          <Route element={<PermissionRoute permission="staff.create" />}><Route path="/staff/new" element={<AddStaffPage />} /></Route>
+          <Route element={<PermissionRoute permission="staff.edit" />}><Route path="/staff/:id/edit" element={<EditStaffPage />} /></Route>
+          <Route element={<PermissionRoute permission="staff.manage" />}><Route path="/staff/:id/access" element={<StaffAccessPage />} /></Route>
+
+          <Route element={<PermissionRoute permission="roles.view" />}><Route path="/settings/roles" element={<RolesPage />} /></Route>
+          <Route element={<PermissionRoute permission="roles.create" />}><Route path="/settings/roles/new" element={<CreateRolePage />} /></Route>
+          <Route element={<PermissionRoute permission="roles.edit" />}><Route path="/settings/roles/:id/edit" element={<CreateRolePage />} /></Route>
+
+          <Route element={<PermissionRoute permission="expenses.view" />}>
+            <Route path="/expenses" element={<ExpenseDashboardPage />} />
+            <Route path="/expenses/list" element={<ExpensesPage />} />
+            <Route path="/expenses/:id" element={<ExpenseDetailsPage />} />
+            <Route path="/expenses/categories" element={<ExpenseCategoriesPage />} />
+            <Route path="/expenses/reports" element={<ExpenseReportsPage />} />
+          </Route>
+          <Route element={<PermissionRoute permission="expenses.create" />}><Route path="/expenses/new" element={<AddExpensePage />} /></Route>
+          <Route element={<PermissionRoute permission="expenses.edit" />}><Route path="/expenses/:id/edit" element={<EditExpensePage />} /></Route>
+          <Route element={<PermissionRoute permission="salaries.view" />}><Route path="/expenses/salaries" element={<SalaryManagementPage />} /></Route>
+
           <Route element={<AdminRoute />}>
             <Route path="/permissions" element={<PermissionsPage />} />
             <Route path="/settings" element={<SettingsPage />} />

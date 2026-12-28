@@ -6,30 +6,49 @@ import {
   resetProfile as resetProfileRecord,
   updateProfile as updateProfileRecord,
 } from '@/modules/auth/services/authService';
+import { staffService } from '@/modules/staff/services/staffService';
 import { storageService } from '@/services/storageService';
 
 const initialProfiles = getProfiles();
 const savedSession = storageService.getItem(STORAGE_KEYS.auth);
-const resolvedRoleCode = savedSession?.user
-  ? savedSession.user.roleCode === 'operator' ||
-    savedSession.user.role === 'operator' ||
-    savedSession.user.email === 'operator@careindia.com'
-    ? 'operator'
-    : 'admin'
-  : null;
 
-const savedUser = savedSession?.user && resolvedRoleCode
-  ? {
-      ...initialProfiles[resolvedRoleCode],
-      ...savedSession.user,
-      role: resolvedRoleCode,
-      roleCode: resolvedRoleCode,
+function hydrateSavedUser() {
+  if (!savedSession?.isAuthenticated || !savedSession?.user) return null;
+  const u = savedSession.user;
+  if (u.staffId) {
+    const liveStaff = staffService.getStaffById(u.staffId);
+    if (liveStaff && (liveStaff.status !== 'Active' || !liveStaff.loginAccess)) {
+      storageService.removeItem(STORAGE_KEYS.auth);
+      return null;
     }
-  : null;
+    if (liveStaff) {
+      return {
+        ...u,
+        name: liveStaff.fullName,
+        profilePhoto: liveStaff.profilePhoto || u.profilePhoto || '',
+        roleCode: liveStaff.roleId,
+        role: liveStaff.roleId,
+      };
+    }
+  }
+  const roleCode =
+    u.roleCode ||
+    u.role ||
+    (u.email === 'operator@careindia.com' ? 'operator' : 'admin');
+  const baseProfile = initialProfiles[roleCode] || {};
+  return {
+    ...baseProfile,
+    ...u,
+    role: roleCode,
+    roleCode,
+  };
+}
+
+const savedUser = hydrateSavedUser();
 
 export const useAuthStore = create((set, get) => ({
-  user: savedSession?.isAuthenticated ? savedUser : null,
-  isAuthenticated: Boolean(savedSession?.isAuthenticated),
+  user: savedUser,
+  isAuthenticated: Boolean(savedUser),
   profiles: initialProfiles,
   login: async (credentials) => {
     const result = await authenticateDemoUser(credentials);

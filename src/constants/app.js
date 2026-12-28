@@ -25,4 +25,13 @@ export const STORAGE_KEYS = Object.freeze({
   receipts: 'careindia.receipts',
   notifications: 'careindia.notifications',
   profiles: 'careindia.profiles',
+  staff: 'careindia.staff',
+  roles: 'careindia.roles',
+  rolePermissions: 'careindia.role.permissions',
+  staffOverrides: 'careindia.staff.overrides',
+  expenses: 'careindia.expenses',
+  expenseCategories: 'careindia.expense.categories',
+  expensePayments: 'careindia.expense.payments',
+  salaries: 'careindia.salaries',
+  activityLogs: 'careindia.activity.logs',
 });

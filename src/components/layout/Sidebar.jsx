@@ -13,10 +13,17 @@ import { canPermission } from '@/hooks/usePermission';
 
 export function Sidebar() {
   const { sidebarCollapsed, toggleSidebar } = useUiStore();
-  const role = useAuthStore((state) => state.user?.role);
+  const user = useAuthStore((state) => state.user);
+  const role = user?.role;
   const operatorPermissions = usePermissionStore((state) => state.operatorPermissions);
+  const rolePermissions = usePermissionStore((state) => state.rolePermissions);
+  const staffOverrides = usePermissionStore((state) => state.staffOverrides);
+  void rolePermissions;
+  void staffOverrides;
   const allowedItems = navigationItems.filter((item) =>
-    item.adminOnly ? role === 'admin' : canPermission(role, operatorPermissions, item.permission),
+    item.adminOnly
+      ? role === 'admin' || role === 'super_admin'
+      : canPermission(role, operatorPermissions, item.permission, user),
   );
   const currentYear = new Date().getFullYear();
   const [tooltip, setTooltip] = useState(null);

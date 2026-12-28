@@ -1,0 +1,18 @@
+export const defaultExpenseCategories = [
+  { id: 'cat-1', name: 'Staff Salary', description: 'Monthly clinic staff payroll payouts', isDefault: true, active: true },
+  { id: 'cat-2', name: 'Doctor Payment', description: 'Visiting & consultant doctor payouts', isDefault: true, active: true },
+  { id: 'cat-3', name: 'Clinic Rent', description: 'Monthly clinic premises lease', isDefault: true, active: true },
+  { id: 'cat-4', name: 'Electricity Bill', description: 'Power & backup generator charges', isDefault: true, active: true },
+  { id: 'cat-5', name: 'Water Bill', description: 'Municipal water supply charges', isDefault: true, active: true },
+  { id: 'cat-6', name: 'Internet & Telephone', description: 'Broadband, reception phone & SMS', isDefault: true, active: true },
+  { id: 'cat-7', name: 'Medical Supplies', description: 'Gloves, syringes, bandages & disposables', isDefault: true, active: true },
+  { id: 'cat-8', name: 'Equipment Purchase', description: 'Diagnostic and clinical devices', isDefault: true, active: true },
+  { id: 'cat-9', name: 'Equipment Maintenance', description: 'AMC and calibration services', isDefault: true, active: true },
+  { id: 'cat-10', name: 'Cleaning & Housekeeping', description: 'Sanitation & biomedical waste handling', isDefault: true, active: true },
+  { id: 'cat-11', name: 'Marketing & Advertising', description: 'Local awareness & patient outreach', isDefault: true, active: true },
+  { id: 'cat-12', name: 'Software & Subscription', description: 'Clinic management & cloud tools', isDefault: true, active: true },
+  { id: 'cat-13', name: 'Transportation', description: 'Courier & clinic errands', isDefault: true, active: true },
+  { id: 'cat-14', name: 'Office Supplies', description: 'Stationery, prescription pads & toner', isDefault: true, active: true },
+  { id: 'cat-15', name: 'Repair & Maintenance', description: 'Plumbing, electrical & furniture upkeep', isDefault: true, active: true },
+  { id: 'cat-16', name: 'Other Expenses', description: 'Miscellaneous clinic expenses', isDefault: true, active: true },
+];

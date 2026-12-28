@@ -1,0 +1,25 @@
+import { z } from 'zod';
+
+export const staffSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name is required'),
+  profilePhoto: z.string().optional().default(''),
+  dateOfBirth: z.string().min(1, 'Date of birth is required'),
+  gender: z.enum(['Male', 'Female', 'Other']),
+  mobile: z.string().trim().min(8, 'Valid mobile number is required'),
+  alternateMobile: z.string().optional().default(''),
+  email: z.string().trim().email('Valid email address is required'),
+  address: z.string().trim().min(3, 'Address is required'),
+  designation: z.string().trim().min(2, 'Designation is required'),
+  department: z.string().min(1, 'Department is required'),
+  joiningDate: z.string().min(1, 'Joining date is required'),
+  employmentType: z.string().min(1, 'Employment type is required'),
+  qualification: z.string().trim().min(1, 'Qualification is required'),
+  experience: z.coerce.number().min(0, 'Experience cannot be negative'),
+  salary: z.coerce.number().min(0, 'Salary cannot be negative'),
+  notes: z.string().optional().default(''),
+  loginEmail: z.string().trim().email('Valid login email is required'),
+  demoPassword: z.string().trim().min(4, 'Demo password must be at least 4 characters'),
+  roleId: z.string().min(1, 'Assigned role is required'),
+  status: z.enum(['Active', 'Inactive']),
+  loginAccess: z.boolean().default(true),
+});

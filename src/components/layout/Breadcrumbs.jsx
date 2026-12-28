@@ -13,6 +13,14 @@ const labels = {
   permissions: 'Permissions',
   settings: 'Settings',
   profile: 'My Profile',
+  staff: 'Staff',
+  roles: 'Roles',
+  access: 'Access & Permissions',
+  expenses: 'Expenses',
+  list: 'All Expenses',
+  categories: 'Categories',
+  salaries: 'Salaries',
+  edit: 'Edit',
   new: 'New',
 };
 
