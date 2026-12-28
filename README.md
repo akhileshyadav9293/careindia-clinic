@@ -1,0 +1,114 @@
+# CareIndia Clinic
+
+> Your Health, Our Priority
+
+Step 01 frontend foundation for a premium single-clinic management application. The project uses React, Vite, JavaScript (JSX), Tailwind CSS, and a JavaScript-compatible Shadcn UI architecture with a green, teal, and white healthcare identity.
+
+## Start the project
+
+```bash
+npm install
+npm run dev
+```
+
+Create a local `.env` from `.env.example` if needed:
+
+```env
+VITE_APP_NAME=CareIndia Clinic
+```
+
+Production checks:
+
+```bash
+npm run lint
+npm run build
+npm run preview
+```
+
+## Demo authentication
+
+- Email: `admin@careindia.com`
+- Password: `admin123`
+
+Authentication is intentionally frontend-only for demonstration. The persisted session is stored through the centralized [storage service](src/services/storageService.js); this is not production authentication.
+
+## Included routes
+
+| Route | Purpose |
+| --- | --- |
+| `/login` | Validated demo sign-in |
+| `/dashboard` | Foundation dashboard |
+| `/patients` | Patient module placeholder |
+| `/patients/new` | New patient placeholder |
+| `/patients/:id` | Patient details placeholder |
+| `/doctors` | Doctors module placeholder |
+| `/appointments` | Appointments module placeholder |
+| `/appointments/new` | New appointment placeholder |
+| `/consultations` | Consultations module placeholder |
+| `/billing` | Billing module placeholder |
+| `/reports` | Reports module placeholder |
+| `/notifications` | Notifications module placeholder |
+| `/settings` | Settings module placeholder |
+
+All application routes except `/login` are protected and redirect unauthenticated users to sign in.
+
+## Architecture
+
+```text
+src/
+├── assets/images/branding/   # Original CareIndia SVG identity
+├── components/
+│   ├── branding/
+│   ├── layout/               # Header, sidebars, breadcrumbs, app shell
+│   ├── pages/
+│   └── ui/                   # Shadcn-compatible primitives
+├── constants/
+├── data/
+├── hooks/
+├── modules/                  # Feature-owned pages, services, validation, hooks
+├── routes/
+├── services/                 # Browser persistence abstraction
+├── store/                    # Zustand authentication and UI state
+├── styles/
+└── utils/
+```
+
+The `@` alias resolves to `src`.
+
+## Dashboard experience
+
+The completed Step 02 dashboard includes:
+
+- Time-aware welcome and daily clinic summary
+- Mock-data statistics with Indian currency formatting
+- Filterable appointment and revenue Recharts analytics
+- Appointment status donut with counts and percentages
+- Status-filtered upcoming appointments
+- Recent patient records, quick actions, and activity feed
+- Reusable dashboard skeletons and responsive empty states
+
+Dashboard-only data lives in `src/modules/dashboard/data/dashboardData.js` and is selected through `useDashboard`; it does not add unnecessary global store state.
+
+## Patient management
+
+Step 03 provides a storage-backed patient workflow with:
+
+- Searchable, filterable, sortable, paginated responsive patient directory
+- CSV export and protected confirmation-based deletion
+- Reusable React Hook Form and Zod add/edit form
+- Monotonic `CI-PT-1001` patient IDs that remain unique after refresh or deletion
+- Profile overview, medical history, appointment history, and demo payment history
+- Dashboard statistics and recent-patient synchronization
+- 22 fictional Indian patient records for demonstration
+
+Patient changes are persisted through `storageService` and the patient Zustand store. No real patient or payment information is included.
+
+## Foundation notes
+
+- Responsive collapsible desktop sidebar and mobile drawer
+- Central CSS-variable theme using the CareIndia teal and healthcare green palette
+- Reusable form, card, and button primitives with accessible focus states
+- Original heart-and-cross SVG brand variations, including the favicon
+- React Hook Form and Zod validation
+- Sonner feedback notifications
+- Ready for Step 02 dashboard development without adding complete operational modules early

@@ -1,0 +1,46 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { ProtectedRoute } from './ProtectedRoute';
+import LoginPage from '@/modules/auth/pages/LoginPage';
+import DashboardPage from '@/modules/dashboard/pages/DashboardPage';
+import PatientsPage from '@/modules/patients/pages/PatientsPage';
+import AddPatientPage from '@/modules/patients/pages/AddPatientPage';
+import EditPatientPage from '@/modules/patients/pages/EditPatientPage';
+import PatientDetailsPage from '@/modules/patients/pages/PatientDetailsPage';
+import DoctorsPage from '@/modules/doctors/pages/DoctorsPage';
+import AppointmentsPage from '@/modules/appointments/pages/AppointmentsPage';
+import NewAppointmentPage from '@/modules/appointments/pages/NewAppointmentPage';
+import ConsultationsPage from '@/modules/consultations/pages/ConsultationsPage';
+import BillingPage from '@/modules/billing/pages/BillingPage';
+import ReportsPage from '@/modules/reports/pages/ReportsPage';
+import NotificationsPage from '@/modules/notifications/pages/NotificationsPage';
+import SettingsPage from '@/modules/settings/pages/SettingsPage';
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/patients" element={<PatientsPage />} />
+          <Route path="/patients/new" element={<AddPatientPage />} />
+          <Route path="/patients/:id" element={<PatientDetailsPage />} />
+          <Route path="/patients/:id/edit" element={<EditPatientPage />} />
+          <Route path="/doctors" element={<DoctorsPage />} />
+          <Route path="/appointments" element={<AppointmentsPage />} />
+          <Route path="/appointments/new" element={<NewAppointmentPage />} />
+          <Route path="/consultations" element={<ConsultationsPage />} />
+          <Route path="/billing" element={<BillingPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
+      </Route>
+
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}

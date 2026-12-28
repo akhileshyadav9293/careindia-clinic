@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 88" role="img" aria-labelledby="title desc">
+  <title id="title">CareIndia Clinic</title>
+  <desc id="desc">A teal heart with a medical cross and CareIndia Clinic wordmark</desc>
+  <path fill="#17A2B8" d="M44 76S8 56.8 8 29C8 14.6 26.7 7 37.6 15.8L44 21l6.4-5.2C61.3 7 80 14.6 80 29c0 27.8-36 47-36 47Z"/>
+  <path fill="#fff" d="M38.5 24h11v12h12v11h-12v12h-11V47h-12V36h12z"/>
+  <path fill="#67C3D2" d="M10.4 48.4C17.8 58.8 30.8 67.2 44 74.6V60.2c-11.7-6.4-23.3-13.3-29.3-20.4Z"/>
+  <text x="102" y="43" fill="#0B5261" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="-1">CareIndia</text>
+  <text x="251" y="43" fill="#17A2B8" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="500" letter-spacing="-1">Clinic</text>
+  <text x="103" y="66" fill="#64748B" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500" letter-spacing="2.2">YOUR HEALTH, OUR PRIORITY</text>
+</svg>
