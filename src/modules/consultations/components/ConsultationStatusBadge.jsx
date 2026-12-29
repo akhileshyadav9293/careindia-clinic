@@ -8,5 +8,5 @@ const styles = {
 };
 
 export function ConsultationStatusBadge({ status }) {
-  return <span className={cn('inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset', styles[status])}>{status}</span>;
+  return <span className={cn('whitespace-nowrap inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset', styles[status])}>{status}</span>;
 }

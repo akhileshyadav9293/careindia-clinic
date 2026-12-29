@@ -101,7 +101,7 @@ export function StaffTable({ staff, roleMap, sort, onSort, onToggleStatus }) {
                   <td className="px-4 py-4">
                     <span
                       className={cn(
-                        'inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold',
+                        'whitespace-nowrap inline-flex rounded-full  px-2.5 py-1 text-[11px] font-semibold',
                         role?.color || 'bg-mint text-primary',
                       )}
                     >

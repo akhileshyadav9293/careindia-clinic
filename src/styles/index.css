@@ -80,6 +80,15 @@
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
+  input:not([type='checkbox']):not([type='radio']):focus,
+  input:not([type='checkbox']):not([type='radio']):focus-visible,
+  select:focus,
+  select:focus-visible,
+  textarea:focus,
+  textarea:focus-visible {
+    @apply outline-none ring-0 ring-offset-0 border-primary;
+  }
+
   ::selection {
     @apply bg-primary/20 text-foreground;
   }
@@ -193,7 +202,7 @@
   }
 
   .focus-field {
-    @apply border-input transition-colors hover:border-primary/40 focus-visible:border-primary;
+    @apply border-input transition-colors hover:border-primary/40 focus:border-primary focus:outline-none focus:ring-0 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0;
   }
 }
 

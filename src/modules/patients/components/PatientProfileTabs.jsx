@@ -246,7 +246,7 @@ function PaymentHistoryTab({ payments }) {
                   ))}
                   <div className="lg:text-right">
                     <span className={cn(
-                      'inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold',
+                      'whitespace-nowrap inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold',
                       payment.status === 'Paid' ? 'bg-mint text-primary' : payment.status === 'Pending' || payment.status === 'Partially Paid' || payment.status === 'Overdue' ? 'bg-amber-50 text-amber-700' : 'bg-teal-50 text-primary',
                     )}>{payment.status}</span>
                     {payment.rawId && (
