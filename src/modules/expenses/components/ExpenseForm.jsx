@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileText, LoaderCircle, Save } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -15,7 +16,8 @@ import { useExpenseStore } from '@/store/expenseStore';
 
 export function ExpenseForm({ expense, onSubmit }) {
   const navigate = useNavigate();
-  const categories = useExpenseStore((state) => state.categories.filter((c) => c.active));
+  const allCategories = useExpenseStore((state) => state.categories);
+  const categories = useMemo(() => allCategories.filter((c) => c.active), [allCategories]);
 
   const form = useForm({
     resolver: zodResolver(expenseSchema),
