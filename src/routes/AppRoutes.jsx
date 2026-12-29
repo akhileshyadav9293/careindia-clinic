@@ -74,10 +74,8 @@ export function AppRoutes() {
             <Route path="/doctors/:id" element={<DoctorDetailsPage />} />
             <Route path="/doctors/:id/schedule" element={<DoctorSchedulePage />} />
           </Route>
-          <Route element={<AdminRoute />}>
-            <Route path="/doctors/new" element={<AddDoctorPage />} />
-            <Route path="/doctors/:id/edit" element={<EditDoctorPage />} />
-          </Route>
+          <Route element={<PermissionRoute permission="doctors.create" />}><Route path="/doctors/new" element={<AddDoctorPage />} /></Route>
+          <Route element={<PermissionRoute permission="doctors.edit" />}><Route path="/doctors/:id/edit" element={<EditDoctorPage />} /></Route>
           <Route element={<PermissionRoute permission="appointments.view" />}>
             <Route path="/appointments" element={<AppointmentsPage />} />
             <Route path="/appointments/calendar" element={<AppointmentCalendarPage />} />
@@ -90,10 +88,8 @@ export function AppRoutes() {
             <Route path="/consultations/patient/:patientId" element={<PatientConsultationHistoryPage />} />
             <Route path="/consultations/:id" element={<ConsultationDetailsPage />} />
           </Route>
-          <Route element={<AdminRoute />}>
-            <Route path="/consultations/new" element={<StartConsultationPage />} />
-            <Route path="/consultations/:id/edit" element={<EditConsultationPage />} />
-          </Route>
+          <Route element={<PermissionRoute permission="consultations.create" />}><Route path="/consultations/new" element={<StartConsultationPage />} /></Route>
+          <Route element={<PermissionRoute permission="consultations.edit" />}><Route path="/consultations/:id/edit" element={<EditConsultationPage />} /></Route>
           <Route element={<PermissionRoute permission="billing.view" />}>
             <Route path="/billing" element={<BillingDashboardPage />} />
             <Route path="/billing/invoices" element={<InvoicesPage />} />
@@ -103,10 +99,8 @@ export function AppRoutes() {
             <Route path="/billing/outstanding" element={<OutstandingDuesPage />} />
             <Route path="/billing/receipts/:id" element={<ReceiptDetailsPage />} />
           </Route>
-          <Route element={<AdminRoute />}>
-            <Route path="/billing/invoices/new" element={<CreateInvoicePage />} />
-            <Route path="/billing/invoices/:id/edit" element={<EditInvoicePage />} />
-          </Route>
+          <Route element={<PermissionRoute permission="invoices.create" />}><Route path="/billing/invoices/new" element={<CreateInvoicePage />} /></Route>
+          <Route element={<PermissionRoute permission="invoices.edit" />}><Route path="/billing/invoices/:id/edit" element={<EditInvoicePage />} /></Route>
           <Route element={<PermissionRoute permission="reports.view" />}><Route path="/reports" element={<ReportsPage />} /></Route>
           <Route element={<PermissionRoute permission="notifications.view" />}><Route path="/notifications" element={<NotificationsPage />} /></Route>
 
