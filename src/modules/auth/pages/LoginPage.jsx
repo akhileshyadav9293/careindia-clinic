@@ -99,7 +99,7 @@ export default function LoginPage() {
           <p className="mt-2 text-sm font-medium text-cyan-50/90">{APP_TAGLINE}</p>
         </div>
 
-        <div className="rounded-2xl border border-white/60 bg-white p-6 shadow-[0_24px_70px_rgba(19,78,74,0.18)] sm:p-8">
+        <div className="rounded-2xl border border-white/60 bg-white p-6 shadow-[0_24px_70px_rgba(19,78,74,0.18)] dark:border-primary/25 dark:shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:p-8">
           <div className="mb-7">
             <h2 className="text-2xl font-bold tracking-tight text-foreground">Welcome back</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
